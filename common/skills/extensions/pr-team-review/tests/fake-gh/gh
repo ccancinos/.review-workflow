@@ -1,0 +1,128 @@
+#!/bin/bash
+# Offline stand-in for `gh`, used only by tests/check.sh (prepended to PATH).
+# Implements just the calls bin/ makes. Controlled by env:
+#   FAKE_GH_LOGINS       space-separated github.com logins ("alice bob")
+#   FAKE_GH_ACCESS       space-separated login:owner/repo grants
+#   FAKE_GH_WHOAMI       force the login returned by `gh api user`
+#   FAKE_GH_ISSUECOUNT   issueCount returned by probe.graphql (default 3)
+#   FAKE_GH_SEARCH       file with slurped search pages for search.graphql
+#   FAKE_GH_FOLLOWUPS    file with a JSON array of {number, connection, pages}
+#   FAKE_GH_CALLS        file that receives one line per call (no tokens)
+set -euo pipefail
+
+calls="${FAKE_GH_CALLS:-/dev/null}"
+printf '%s\n' "$*" >>"$calls"
+
+login_of_token() {
+  case "${GH_TOKEN:-}" in
+    fake-token-*) printf '%s\n' "${GH_TOKEN#fake-token-}" ;;
+    *) printf '\n' ;;
+  esac
+}
+
+case "${1:-} ${2:-}" in
+  "auth status")
+    printf '{"hosts":{"github.com":['
+    sep=""
+    for l in ${FAKE_GH_LOGINS:-}; do
+      printf '%s{"login":"%s","state":"success","active":false,"host":"github.com"}' "$sep" "$l"
+      sep=","
+    done
+    printf ']}}\n'
+    ;;
+  "auth token")
+    user=""
+    while [ $# -gt 0 ]; do
+      [ "$1" = "--user" ] && user="${2:-}"
+      shift
+    done
+    for l in ${FAKE_GH_LOGINS:-}; do
+      if [ "$l" = "$user" ]; then
+        printf 'fake-token-%s\n' "$user"
+        exit 0
+      fi
+    done
+    echo "no oauth token found for $user" >&2
+    exit 1
+    ;;
+  "api user")
+    if [ -n "${FAKE_GH_WHOAMI:-}" ]; then
+      printf '%s\n' "$FAKE_GH_WHOAMI"
+    else
+      login_of_token
+    fi
+    ;;
+  "api rate_limit")
+    # Needs a token like the real call path (prefix GH_TOKEN inherited).
+    if [ -z "${GH_TOKEN:-}" ]; then echo "fake gh: no token for rate_limit" >&2; exit 1; fi
+    reset=$(( $(date -u +%s) + ${FAKE_GH_RESET_IN:-2} ))
+    body="$(printf '{"resources":{"core":{"limit":5000,"remaining":0,"reset":%s},"graphql":{"limit":5000,"remaining":0,"reset":%s}}}' "$reset" "$reset")"
+    expr=""
+    while [ $# -gt 0 ]; do
+      [ "$1" = "--jq" ] && expr="${2:-}"
+      shift
+    done
+    if [ -n "$expr" ]; then printf '%s' "$body" | jq -r "$expr"; else printf '%s\n' "$body"; fi
+    ;;
+  "api graphql")
+    # FAKE_GH_PRIMARY_FAILS=<n>: the first n graphql calls fail with a primary
+    # rate-limit message (counter kept in FAKE_GH_STATE).
+    # FAKE_GH_SECONDARY_FAILS=<n>: same with a secondary rate-limit message.
+    for kind in PRIMARY SECONDARY; do
+      var="FAKE_GH_${kind}_FAILS"
+      limit="${!var:-0}"
+      if [ "$limit" -gt 0 ] && [ -n "${FAKE_GH_STATE:-}" ]; then
+        cnt="$(cat "$FAKE_GH_STATE.$kind" 2>/dev/null || echo 0)"
+        if [ "$cnt" -lt "$limit" ]; then
+          echo $((cnt + 1)) >"$FAKE_GH_STATE.$kind"
+          if [ "$kind" = PRIMARY ]; then
+            echo "GraphQL: API rate limit exceeded for user ID 1." >&2
+          else
+            echo "You have exceeded a secondary rate limit. Please wait a few minutes." >&2
+          fi
+          exit 1
+        fi
+      fi
+    done
+    qfile=""
+    for a in "$@"; do
+      case "$a" in query=@*) qfile="${a#query=@}" ;; esac
+    done
+    case "$(basename "$qfile")" in
+      probe.graphql)
+        printf '{"data":{"rateLimit":{"cost":1,"remaining":4999,"resetAt":"2030-01-01T00:00:00Z"},"search":{"issueCount":%s}}}\n' "${FAKE_GH_ISSUECOUNT:-3}"
+        ;;
+      search.graphql)
+        if [ -n "${FAKE_GH_SEARCH:-}" ]; then cat "$FAKE_GH_SEARCH"; else
+          printf '[{"data":{"rateLimit":{"cost":1,"remaining":4999,"resetAt":"2030-01-01T00:00:00Z"},"search":{"issueCount":%s,"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[]}}}]\n' "${FAKE_GH_ISSUECOUNT:-0}"
+        fi
+        ;;
+      pr-*.graphql)
+        conn="$(basename "$qfile" .graphql)"; conn="${conn#pr-}"
+        number=""
+        for a in "$@"; do
+          case "$a" in number=*) number="${a#number=}" ;; esac
+        done
+        jq -c --argjson n "$number" --arg c "$conn" \
+          '[.[] | select(.number == $n and .connection == $c) | .pages[]]' "${FAKE_GH_FOLLOWUPS:-/dev/null}"
+        ;;
+      *) echo "fake gh: unknown query $qfile" >&2; exit 1 ;;
+    esac
+    ;;
+  *)
+    case "${1:-}" in
+      api)
+        # gh api repos/<owner>/<repo> --silent
+        target="${2#repos/}"
+        who="$(login_of_token)"
+        for g in ${FAKE_GH_ACCESS:-}; do
+          if [ "$g" = "$who:$target" ]; then exit 0; fi
+        done
+        echo "gh: Not Found (HTTP 404)" >&2
+        exit 1
+        ;;
+    esac
+    echo "fake gh: unsupported: $*" >&2
+    exit 1
+    ;;
+esac

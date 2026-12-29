@@ -1,0 +1,5 @@
+- skills@acme-api-298:S2 — not actionable · restore: `restore S2`
+- skills@acme-api-298:S3 — not introduced by this PR (present at base)
+- requirements:R2 — weakly supported judgment
+- previously: not a discard line
+- x —no space

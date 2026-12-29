@@ -1,0 +1,7 @@
+1	id=D1	severity=Minor	where=src/cart.ts:22	style=harness
+2	id=S2	severity=Major	where=PR-level	style=harness
+3	id=S3	severity=Nit	where=	style=harness
+4	id=H4	severity=Question	where=src/x.ts	style=harness
+5	id=H2	severity=Major	where=— · missing rollout note	style=v8
+6	id=H1	severity=Blocking	where=L58–L60 · input saved before validation	style=v8
+7	id=H9	severity=Major	where=inside a fence, not a finding	style=v8

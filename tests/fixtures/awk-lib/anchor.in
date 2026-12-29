@@ -1,0 +1,13 @@
+  - Anchor: valid
+  - Anchor: corrected 58 → 61
+  - Anchor: unresolved (candidates: 12, 40)
+  - Anchor: unresolved (candidates: none)
+  - Anchor: outside-diff
+  - Anchor: chosen 40
+  - Anchor: chosen 40, 41
+  - Anchor: n/a
+  - Anchor: valid · permalink https://example.test/x
+  - Anchor: corrected 58 → x
+  - Anchor: something odd
+  - Anchor:
+- Anchor: valid

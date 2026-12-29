@@ -1,0 +1,29 @@
+# Search one window of PRs for a single repo. Page size 20: larger pages with
+# these nested connections make GitHub drop the stream. Every connection has
+# totalCount so needs_more.jq can detect truncation.
+query($q: String!, $endCursor: String) {
+  rateLimit { cost remaining resetAt }
+  search(query: $q, type: ISSUE, first: 20, after: $endCursor) {
+    issueCount
+    pageInfo { hasNextPage endCursor }
+    nodes {
+      ... on PullRequest {
+        number title url state isDraft createdAt updatedAt mergedAt body
+        author { login __typename }
+        repository { nameWithOwner }
+        baseRefName headRefName
+        additions deletions changedFiles
+        files(first: 60) { totalCount nodes { path } }
+        reviews(first: 30) { totalCount nodes { id url author { login __typename } state body submittedAt } }
+        comments(first: 30) { totalCount nodes { id url author { login __typename } body createdAt } }
+        reviewThreads(first: 40) {
+          totalCount
+          nodes {
+            id isResolved path line originalLine
+            comments(first: 10) { totalCount nodes { id url author { login __typename } body createdAt diffHunk } }
+          }
+        }
+      }
+    }
+  }
+}

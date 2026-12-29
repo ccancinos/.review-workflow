@@ -1,0 +1,462 @@
+{
+ "schema": 1,
+ "run_id": "2026-10-08T100000Z",
+ "repo": "acme/knicks",
+ "window": {
+  "from": "2026-08-01T00:00:00Z",
+  "to": "2026-10-08T10:00:00Z"
+ },
+ "chunks": [
+  {
+   "from": "2026-08-01T00:00:00Z",
+   "to": "2026-10-08T10:00:00Z",
+   "issueCount": 7,
+   "collected": 7,
+   "pages": 1,
+   "cost": 1,
+   "overflow": false,
+   "pages_data": [
+    {
+     "data": {
+      "rateLimit": {
+       "cost": 1,
+       "remaining": 4990,
+       "resetAt": "2026-10-08T11:00:00Z"
+      },
+      "search": {
+       "issueCount": 7,
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+       },
+       "nodes": [
+        {
+         "number": 60,
+         "title": "Knick change 60",
+         "url": "https://github.com/acme/knicks/pull/60",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-10-20T09:00:00Z",
+         "updatedAt": "2026-10-20T09:00:00Z",
+         "mergedAt": "2026-10-20T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k60",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/a.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T60",
+            "isResolved": false,
+            "path": "src/k/a.ts",
+            "line": 1,
+            "originalLine": 1,
+            "comments": {
+             "totalCount": 2,
+             "nodes": [
+              {
+               "id": "C60a",
+               "url": "https://github.com/acme/knicks/pull/60#discussion_r1",
+               "author": {
+                "login": "alice",
+                "__typename": "User"
+               },
+               "body": "suggestion: early remark",
+               "createdAt": "2026-08-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              },
+              {
+               "id": "C60b",
+               "url": "https://github.com/acme/knicks/pull/60#discussion_r2",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "suggestion: late remark",
+               "createdAt": "2026-10-15T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 61,
+         "title": "Knick change 61",
+         "url": "https://github.com/acme/knicks/pull/61",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-02T09:00:00Z",
+         "updatedAt": "2026-09-02T09:00:00Z",
+         "mergedAt": "2026-09-02T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k61",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/b.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R61",
+            "url": "https://github.com/acme/knicks/pull/61#pullrequestreview-1",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "CHANGES_REQUESTED",
+            "body": "Please update the description.\n\nNit: stale description says retarget",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 62,
+         "title": "Knick change 62",
+         "url": "https://github.com/acme/knicks/pull/62",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-03T09:00:00Z",
+         "updatedAt": "2026-09-03T09:00:00Z",
+         "mergedAt": "2026-09-03T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k62",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/c.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R62",
+            "url": "https://github.com/acme/knicks/pull/62#pullrequestreview-2",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "CHANGES_REQUESTED",
+            "body": "Please update the description.\n\nissue (blocking): stale description says retarget",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 63,
+         "title": "Knick change 63",
+         "url": "https://github.com/acme/knicks/pull/63",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-04T09:00:00Z",
+         "updatedAt": "2026-09-04T09:00:00Z",
+         "mergedAt": "2026-09-04T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k63",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/d.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R63",
+            "url": "https://github.com/acme/knicks/pull/63#pullrequestreview-3",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "CHANGES_REQUESTED",
+            "body": "Please update the description.\n\npraise: stale description says retarget",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 64,
+         "title": "Knick change 64",
+         "url": "https://github.com/acme/knicks/pull/64",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-05T09:00:00Z",
+         "updatedAt": "2026-09-05T09:00:00Z",
+         "mergedAt": "2026-09-05T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k64",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/e.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R64",
+            "url": "https://github.com/acme/knicks/pull/64#pullrequestreview-4",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "Overall fine.\n\npraise: the zebra handling is tidy",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 65,
+         "title": "Knick change 65",
+         "url": "https://github.com/acme/knicks/pull/65",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-06T09:00:00Z",
+         "updatedAt": "2026-09-06T09:00:00Z",
+         "mergedAt": "2026-09-06T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k65",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/f.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R65",
+            "url": "https://github.com/acme/knicks/pull/65#pullrequestreview-5",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "1. issue (blocking): validate input\n2. note: keep the helper name",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 66,
+         "title": "Knick change 66",
+         "url": "https://github.com/acme/knicks/pull/66",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-07T09:00:00Z",
+         "updatedAt": "2026-09-07T09:00:00Z",
+         "mergedAt": "2026-09-07T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/knicks"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/k66",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/k/g.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T66",
+            "isResolved": false,
+            "path": "src/k/g.ts",
+            "line": 3,
+            "originalLine": 3,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C66",
+               "url": "https://github.com/acme/knicks/pull/66#discussion_r6",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "suggestion: use the helper name consistently",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "followups": [],
+ "complete": true
+}

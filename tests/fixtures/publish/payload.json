@@ -1,0 +1,15 @@
+{"version":1,"run":"2026-12-08T1030","prs":[
+ {"repo":"acme/web","number":87,"slug":"acme-web-87","commit_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","account":"acct-work","author":"laura","own":false,
+  "decision":"REQUEST_CHANGES",
+  "body":"One blocking issue: see the line comment on src/x.ts.\n\n<!-- rw:2026-12-08T1030:acme-web-87:review -->",
+  "comments":[{"item":3,"path":"src/x.ts","side":"RIGHT","line":61,"start_line":null,"anchor":"corrected",
+               "body":"issue: the total is computed before the discount.\n\n<!-- rw:2026-12-08T1030:item-3:1 -->"}],
+  "replies":[{"item":4,"in_reply_to":123456,"body":"Fixed in the latest commit, thanks.\n\n<!-- rw:2026-12-08T1030:item-4 -->"}],
+  "reactions":[{"item":5,"comment_id":123999,"content":"+1"}]},
+ {"repo":"acme/api","number":298,"slug":"acme-api-298","commit_id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","account":"acct-work","author":"john","own":false,
+  "decision":"COMMENT",
+  "body":"<!-- rw:2026-12-08T1030:acme-api-298:review -->",
+  "comments":[{"item":7,"path":"src/y.ts","side":"RIGHT","line":12,"start_line":10,"anchor":"valid",
+               "body":"nit: rename for consistency.\n\n<!-- rw:2026-12-08T1030:item-7:1 -->"}],
+  "replies":[],"reactions":[]}
+]}

@@ -1,0 +1,12 @@
+1	state=valid	values=	from=	to=	candidates=	lines=	note=	raw=valid
+2	state=corrected	values=58,61	from=58	to=61	candidates=	lines=	note=	raw=corrected 58 → 61
+3	state=unresolved	values=12,40	from=	to=	candidates=12,40	lines=	note=	raw=unresolved (candidates: 12, 40)
+4	state=unresolved	values=none	from=	to=	candidates=none	lines=	note=	raw=unresolved (candidates: none)
+5	state=outside-diff	values=	from=	to=	candidates=	lines=	note=	raw=outside-diff
+6	state=chosen	values=40	from=	to=	candidates=	lines=40	note=	raw=chosen 40
+7	state=chosen	values=40,41	from=	to=	candidates=	lines=40,41	note=	raw=chosen 40, 41
+8	state=n/a	values=	from=	to=	candidates=	lines=	note=	raw=n/a
+9	state=valid	values=	from=	to=	candidates=	lines=	note=permalink https://example.test/x	raw=valid
+10	state=unknown	values=	from=	to=	candidates=	lines=	note=	raw=corrected 58 → x
+11	state=unknown	values=	from=	to=	candidates=	lines=	note=	raw=something odd
+12	state=unknown	values=	from=	to=	candidates=	lines=	note=	raw=

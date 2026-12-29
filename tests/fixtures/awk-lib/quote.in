@@ -1,0 +1,7 @@
+  - Quote: const total = items.reduce(sum, 0);
+  - Quote:   two leading spaces are kept
+  - Quote:
+  - Quote: | a pipe · and a dot
+- Quote: not indented
+    - Quote: indented too far
+  - Quotes: x

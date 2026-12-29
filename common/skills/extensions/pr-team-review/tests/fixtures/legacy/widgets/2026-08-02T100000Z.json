@@ -1,0 +1,26 @@
+{
+  "run_id": "2026-08-02T10:00:00Z", "repo": "widgets", "cursor_from": "2026-08-01T10:00:00Z", "cursor_to": "2026-08-02T10:00:00Z",
+  "profile": {}, "threshold": 3, "pr_count": 2, "above_threshold": [5],
+  "prs": [
+    { "repo": "widgets", "number": 5, "title": "Validate widget input (v2)", "url": "https://github.com/acme/widgets/pull/5",
+      "state": "MERGED", "draft": false, "author": "dave", "base": "main",
+      "created_at": "2026-07-30T09:00:00Z", "updated_at": "2026-08-02T09:00:00Z", "merged_at": "2026-08-02T09:00:00Z",
+      "body": "Adds validation.", "diff_stat": { "additions": 12, "deletions": 1, "changed_files": 1 },
+      "files": ["src/foo.ts"],
+      "bot_reviews": [ { "id": "PRR_LB1", "author": "ci-bot", "body": "lint ok", "at": "2026-07-30T09:10:00Z" } ],
+      "human_reviews": [
+        { "author": "alice", "state": "COMMENTED", "body": "issue (blocking): validate input before saving" },
+        { "author": "alice", "state": "APPROVED", "body": "praise: nice cleanup" } ],
+      "inline_comments": [ { "id": "PRRC_L1", "author": "bob", "path": "src/foo.ts", "resolved": true, "body": "suggestion: extract helper", "at": "2026-07-31T10:00:00Z", "diff_hunk": "@@ -1 +1 @@\n+x" } ],
+      "issue_comments": [ { "id": "IC_L1", "author": "carol", "body": "thanks", "at": "2026-07-31T11:00:00Z" } ],
+      "human_comment_count": 4 },
+    { "repo": "widgets", "number": 6, "title": "Bump deps", "url": "https://github.com/acme/widgets/pull/6",
+      "state": "OPEN", "draft": false, "author": "erin", "base": "main",
+      "created_at": "2026-08-02T08:00:00Z", "updated_at": "2026-08-02T08:30:00Z", "merged_at": null,
+      "body": "", "diff_stat": { "additions": 2, "deletions": 2, "changed_files": 1 },
+      "files": ["package.json"],
+      "bot_reviews": [], "human_reviews": [], "inline_comments": [],
+      "issue_comments": [ { "id": "IC_L2", "author": "ci-helper", "body": "Build passed.", "at": "2026-08-02T08:20:00Z" } ],
+      "human_comment_count": 1 }
+  ]
+}

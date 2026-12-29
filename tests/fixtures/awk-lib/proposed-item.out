@@ -1,0 +1,5 @@
+1	number=1	kind=systemic	severity=Major	rest=Major · confidence: high
+2	number=2	kind=conflict	severity=	rest=disputed: Nit … Major
+3	number=3	kind=finding	severity=Major	rest=Major · confidence: medium
+4	number=4	kind=finding	severity=	rest=
+5	number=12	kind=finding	severity=Question	rest=Question · confidence: low

@@ -1,0 +1,32 @@
+# numbered-diff v1 · acme-api-298 · base 1a2b3c4 · head 5d6e7f8
+=== src/orders.ts  (modified)
+@@ -40,5 +40,7 @@ createOrder
+    40     40 |  const a = 1;
+    41        |- const b = 2;
+           41 |+ const b = 3;
+           42 |+ const c = 4;
+           43 |+ const d = 5;
+    42     44 |  const e = 6;
+    43     45 |  const f = 7;
+    44     46 |  const g = 8;
+=== src/new.ts  (added)
+@@ -0,0 +1,2 @@
+            1 |+ export const x = 1;
+            2 |+ export const y = 2;
+=== src/old.ts  (deleted)
+@@ -1,2 +0,0 @@
+     1        |- line one
+     2        |- line two
+=== src/a.ts → src/b.ts  (renamed)
+@@ -1,2 +1,2 @@
+     1      1 |  keep
+     2        |- old
+            2 |+ new
+=== assets/logo.png  (binary — no lines)
+=== notes.txt  (modified)
+@@ -1 +1 @@
+     1        |- before
+              |\ No newline at end of file
+            1 |+ after
+              |\ No newline at end of file
+=== src/big.ts  (modified, patch unavailable)

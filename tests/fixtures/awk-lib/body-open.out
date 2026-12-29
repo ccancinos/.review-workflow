@@ -1,0 +1,6 @@
+1	open=2	inline=
+2	open=4	inline=
+3	open=6	inline=
+4	open=2	inline=inline text
+5	open=2	inline=fenced inline
+6	open=4	inline=spaced text

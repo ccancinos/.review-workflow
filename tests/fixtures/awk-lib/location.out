@@ -1,0 +1,8 @@
+1	kind=Location	slug=acme-api-298	path=src/orders.ts	side=RIGHT	lines=58-60	start=58	end=60	level=line
+2	kind=Location	slug=acme-web-87	path=src/x.ts	side=LEFT	lines=61	start=61	end=61	level=line
+3	kind=Also-at	slug=acme-web-87	path=src/cart.ts	side=RIGHT	lines=22	start=22	end=22	level=line
+4	kind=Location	slug=acme-web-87	path=src/x.ts	side=-	lines=-	start=	end=	level=file
+5	kind=Location	slug=acme-web-87	path=-	side=-	lines=-	start=	end=	level=pr
+6	kind=Location	slug=acme-web-87	path=-	side=-	lines=-	start=	end=	level=invalid
+7	kind=Location	slug=acme-web-87	path=-	side=-	lines=-	start=	end=	level=invalid
+8	kind=Also-at	slug=acme-api-298	path=src/y.ts	side=RIGHT	lines=10-12	start=10	end=12	level=line

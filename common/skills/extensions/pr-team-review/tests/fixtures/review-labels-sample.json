@@ -1,0 +1,352 @@
+{
+ "schema": 1,
+ "run_id": "2026-10-06T100000Z",
+ "repo": "acme/gizmos",
+ "window": {
+  "from": "2026-08-01T00:00:00Z",
+  "to": "2026-10-06T10:00:00Z"
+ },
+ "chunks": [
+  {
+   "from": "2026-08-01T00:00:00Z",
+   "to": "2026-10-06T10:00:00Z",
+   "issueCount": 5,
+   "collected": 5,
+   "pages": 1,
+   "cost": 1,
+   "overflow": false,
+   "pages_data": [
+    {
+     "data": {
+      "rateLimit": {
+       "cost": 1,
+       "remaining": 4990,
+       "resetAt": "2026-10-06T11:00:00Z"
+      },
+      "search": {
+       "issueCount": 5,
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+       },
+       "nodes": [
+        {
+         "number": 40,
+         "title": "Gizmo audit",
+         "url": "https://github.com/acme/gizmos/pull/40",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-01T09:00:00Z",
+         "updatedAt": "2026-09-25T09:00:00Z",
+         "mergedAt": "2026-09-25T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/gizmos"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/g40",
+         "additions": 5,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/audit.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "PRRT_g40",
+            "isResolved": true,
+            "path": "src/g/audit.ts",
+            "line": 4,
+            "originalLine": 4,
+            "comments": {
+             "totalCount": 2,
+             "nodes": [
+              {
+               "id": "PRRC_g40a",
+               "url": "https://github.com/acme/gizmos/pull/40#discussion_r1",
+               "author": {
+                "login": "alice",
+                "__typename": "User"
+               },
+               "body": "question: why not reuse the old path?",
+               "createdAt": "2026-09-24T09:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              },
+              {
+               "id": "PRRC_g40b",
+               "url": "https://github.com/acme/gizmos/pull/40#discussion_r2",
+               "author": {
+                "login": "dave",
+                "__typename": "User"
+               },
+               "body": "fixed: validate input now",
+               "createdAt": "2026-09-24T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 33,
+         "title": "Gizmo naming",
+         "url": "https://github.com/acme/gizmos/pull/33",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-01T09:00:00Z",
+         "updatedAt": "2026-09-20T09:00:00Z",
+         "mergedAt": "2026-09-20T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "carol",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/gizmos"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/g33",
+         "additions": 5,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/name.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "PRR_g33",
+            "url": "https://github.com/acme/gizmos/pull/33#pullrequestreview-1",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "- suggestion: rename x\n- nitpick: typo\nHigh: ignored prose\nBlocker: also prose\n```\nissue (blocking): fenced example\n```\n> issue (blocking): quoted text",
+            "submittedAt": "2026-09-19T09:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 32,
+         "title": "Gizmo tenants",
+         "url": "https://github.com/acme/gizmos/pull/32",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-01T09:00:00Z",
+         "updatedAt": "2026-09-15T09:00:00Z",
+         "mergedAt": "2026-09-15T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "carol",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/gizmos"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/g32",
+         "additions": 5,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/tenant.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "PRR_g32",
+            "url": "https://github.com/acme/gizmos/pull/32#pullrequestreview-1",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "Looks close.\n\n1. issue (blocking): sanitize the tenant id\n2. suggestion: rename the helper to buildWidget",
+            "submittedAt": "2026-09-14T09:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 31,
+         "title": "Gizmo intake",
+         "url": "https://github.com/acme/gizmos/pull/31",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-01T09:00:00Z",
+         "updatedAt": "2026-09-10T09:00:00Z",
+         "mergedAt": "2026-09-10T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/gizmos"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/g31",
+         "additions": 5,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/intake.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "PRRT_g31",
+            "isResolved": false,
+            "path": "src/g/intake.ts",
+            "line": 9,
+            "originalLine": 9,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "PRRC_g31",
+               "url": "https://github.com/acme/gizmos/pull/31#discussion_r3",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "suggestion: validate input before persisting, keep handlers thin",
+               "createdAt": "2026-09-09T09:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 30,
+         "title": "Gizmo store",
+         "url": "https://github.com/acme/gizmos/pull/30",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-01T09:00:00Z",
+         "updatedAt": "2026-09-05T09:00:00Z",
+         "mergedAt": "2026-09-05T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/gizmos"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/g30",
+         "additions": 5,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/store.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "PRR_g30",
+            "url": "https://github.com/acme/gizmos/pull/30#pullrequestreview-1",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "Thanks for the work!\n\n1. issue (blocking): validate input before persisting\n2. suggestion: log the rejected payload",
+            "submittedAt": "2026-09-04T09:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "followups": [],
+ "complete": true
+}

@@ -1,0 +1,202 @@
+#!/bin/bash
+# git-ro — the only git entry point of the review harness; read-only.
+# Invoke as `.review-workflow/bin/git-ro <repo-dir> <subcommand> [args…]` (workspace-relative path).
+#
+#   <repo-dir>   must resolve (realpath) under ROOT (relative paths are relative to the cwd)
+#   subcommands  status diff log show rev-parse merge-base for-each-ref ls-files cat-file,
+#                and `remote get-url`; anything else (push, fetch, checkout, commit, config, …) → exit 2
+#   runs         git -C <abs> -c core.pager=cat --no-pager --no-optional-locks <sub> [--no-ext-diff
+#                --no-textconv for diff/log/show] <args…>
+#   refused (exit 2): a leading option instead of the subcommand (so `-c core.pager=… log` and
+#                `-C`/`--git-dir` never reach git), any `-c`, --config-env, --output*, --ext-diff,
+#                --textconv, --exec*, --upload-pack*, -O/--open-files-in-pager, (also cat-file --filters,
+#                which runs configured filter commands), and `diff --no-index` unless it compares
+#                /dev/null with a path inside the repo.
+#   git-ro -h | --help    this text
+# Exit: 0 ok · 2 refused / usage · else git's own code.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rw-common.sh
+. "$HERE/lib/rw-common.sh"
+RW_PROG="git-ro"
+
+EXIT_REFUSED=$RW_EXIT_USAGE
+
+# Allowlist tables (space-separated words).
+ALLOWED_SUBCOMMANDS="status diff log show rev-parse merge-base for-each-ref ls-files cat-file"
+ALLOWED_REMOTE_ACTION="get-url"
+NO_EXTERNAL_SUBCOMMANDS="diff log show"
+NULL_DEVICE="/dev/null"
+# Long options git accepts in abbreviated form (--out for --output): "OPTION:MINIMUM_LENGTH" (dashes count).
+ABBREVIATED_OPTIONS="--output:3 --ext-diff:4 --textconv:7 --config-env:4 --upload-pack:4 --open-files-in-pager:4"
+NO_INDEX_ABBREVIATIONS="--no-i --no-in --no-ind --no-inde"
+# Variables that could redirect git to another repository, driver or config.
+UNSAFE_GIT_VARIABLES="GIT_EXTERNAL_DIFF GIT_PAGER GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT"
+
+# Script state: repo_abs = physical path of <repo-dir>; subcommand; positional_args = arguments that
+# are not options (after `--` everything is one); uses_no_index = 1 when --no-index (or an abbreviation) was seen.
+repo_abs=""
+subcommand=""
+positional_args=()
+uses_no_index=0
+
+refuse() {
+  printf 'git-ro: refused: %s\n' "$1" >&2
+  exit "$EXIT_REFUSED"
+}
+
+in_list() { # in_list WORD LIST: WORD equals one of the space-separated words of LIST
+  local word="$1" item
+  for item in $2; do
+    [ "$item" = "$word" ] && return 0
+  done
+  return 1
+}
+
+resolve_repo_dir() { # resolve_repo_dir DIR: fills repo_abs; DIR must be under ROOT
+  local dir="$1" root
+  root="$(rw_find_root)" || refuse "cannot determine ROOT"
+  repo_abs="$(cd "$dir" 2>/dev/null && pwd -P)" || refuse "repo dir '$dir' does not exist"
+  case "$repo_abs/" in
+    "$root"/*) ;;
+    *) refuse "repo dir '$dir' is outside ROOT" ;;
+  esac
+}
+
+require_subcommand() { # require_subcommand SUBCOMMAND [ARGS…]
+  local requested="$1"
+  in_list "$requested" "$ALLOWED_SUBCOMMANDS" && return 0
+  case "$requested" in
+    remote)
+      [ "${2:-}" = "$ALLOWED_REMOTE_ACTION" ] || refuse "git remote ${2:-<none>} (only 'remote get-url' is allowed)"
+      ;;
+    -*) refuse "expected a git subcommand, got option '$requested'" ;;
+    *) refuse "git $requested is not on the read-only allowlist" ;;
+  esac
+}
+
+# ---- argument screening ------------------------------------------------------------------------------
+
+is_abbreviation() { # is_abbreviation NAME FULL MINIMUM_LENGTH: NAME is a long-enough prefix of FULL
+  local name="$1" full="$2" minimum="$3"
+  [ "${#name}" -ge "$minimum" ] || return 1
+  case "$full" in "$name"*) return 0 ;; esac
+  return 1
+}
+
+screen_long_option() { # screen_long_option ARG: refuse abbreviations of forbidden options; note --no-index abbreviations
+  local name="${1%%=*}" entry
+  for entry in $ABBREVIATED_OPTIONS; do
+    if is_abbreviation "$name" "${entry%%:*}" "${entry#*:}"; then
+      refuse "abbreviated option $1"
+    fi
+  done
+  in_list "$name" "$NO_INDEX_ABBREVIATIONS" && uses_no_index=1
+  return 0
+}
+
+screen_option() { # screen_option ARG: refuse an option that can run configured commands or write files
+  case "$1" in
+    -c) refuse "option -c" ;;
+    --config-env | --config-env=*) refuse "option --config-env" ;;
+    --output | --output=* | --output-*) refuse "option $1" ;;
+    --ext-diff) refuse "option --ext-diff" ;;
+    --textconv) refuse "option --textconv" ;;
+    --filters) [ "$subcommand" = "cat-file" ] && refuse "option --filters" ;;
+    --exec | --exec=* | --exec-*) refuse "option $1" ;;
+    --upload-pack | --upload-pack=* | --receive-pack | --receive-pack=*) refuse "option $1" ;;
+    -O | -O* | --open-files-in-pager | --open-files-in-pager=*) refuse "option $1" ;;
+    --no-index) uses_no_index=1 ;;
+    --*) screen_long_option "$1" ;;
+  esac
+  return 0
+}
+
+screen_args() { # screen_args ARGS…: fills positional_args and uses_no_index; refuses forbidden options
+  local arg after_double_dash=0
+  for arg in "$@"; do
+    if [ "$after_double_dash" = 1 ]; then
+      positional_args[${#positional_args[@]}]="$arg"
+      continue
+    fi
+    case "$arg" in
+      --) after_double_dash=1 ;;
+      -*) screen_option "$arg" ;;
+      *) positional_args[${#positional_args[@]}]="$arg" ;;
+    esac
+  done
+}
+
+# ---- diff --no-index: only /dev/null against a path inside the repo ----------------------------------
+
+physical_path() { # physical_path PATH: PATH with the directory part symlink-resolved
+  if [ -d "$1" ]; then
+    (cd "$1" && pwd -P)
+  else
+    printf '%s/%s\n' "$(cd "$(dirname "$1")" && pwd -P)" "$(basename "$1")"
+  fi
+}
+
+require_path_in_repo() { # require_path_in_repo PATH: lexically and after symlink resolution inside repo_abs
+  local candidate="$1" absolute resolved
+  case "$candidate" in
+    /*)
+      case "$candidate/" in "$repo_abs"/*) ;; *) refuse "diff --no-index path '$candidate' is outside the repo" ;; esac
+      absolute="$candidate"
+      ;;
+    *) absolute="$repo_abs/$candidate" ;;
+  esac
+  case "/$candidate/" in
+    */../*) refuse "diff --no-index path '$candidate' contains '..'" ;;
+  esac
+  [ -e "$absolute" ] || return 0
+  resolved="$(physical_path "$absolute")"
+  case "$resolved" in
+    "$repo_abs"/* | "$repo_abs") ;;
+    *) refuse "diff --no-index path '$candidate' resolves outside the repo" ;;
+  esac
+}
+
+check_no_index() {
+  local other
+  [ "$subcommand" = "diff" ] || refuse "--no-index outside git diff"
+  [ "${#positional_args[@]}" -eq 2 ] || refuse "diff --no-index needs exactly two paths (/dev/null and a path inside the repo)"
+  if [ "${positional_args[0]}" = "$NULL_DEVICE" ]; then
+    other="${positional_args[1]}"
+  elif [ "${positional_args[1]}" = "$NULL_DEVICE" ]; then
+    other="${positional_args[0]}"
+  else
+    refuse "diff --no-index must compare /dev/null with a path inside the repo"
+  fi
+  require_path_in_repo "$other"
+}
+
+# ---- run -----------------------------------------------------------------------------------------------
+
+run_git() { # run_git ARGS…: the git arguments after the subcommand
+  local git_args=(-C "$repo_abs" -c core.pager=cat --no-pager --no-optional-locks "$subcommand")
+  # shellcheck disable=SC2086 # the constant is a list of variable names
+  unset $UNSAFE_GIT_VARIABLES
+  if in_list "$subcommand" "$NO_EXTERNAL_SUBCOMMANDS"; then
+    git_args=("${git_args[@]}" --no-ext-diff --no-textconv)
+  fi
+  exec git "${git_args[@]}" "$@"
+}
+
+main() {
+  case "${1:-}" in -h | --help) rw_usage 0 ;; esac
+  [ $# -ge 2 ] || rw_usage 2
+  local repo_dir="$1"
+  subcommand="$2"
+  shift 2
+  resolve_repo_dir "$repo_dir"
+  require_subcommand "$subcommand" "$@"
+  screen_args "$@"
+  if [ "$uses_no_index" = 1 ]; then
+    check_no_index
+  fi
+  run_git "$@"
+}
+
+main "$@"

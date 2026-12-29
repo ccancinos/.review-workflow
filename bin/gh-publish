@@ -1,0 +1,127 @@
+#!/bin/bash
+# gh-publish — the ONLY GitHub writer of the review harness.
+# Invoke as `.review-workflow/bin/gh-publish <subcommand> <run> …` from the workspace root.
+#
+#   gh-publish build   <run>
+#       Builds <run>/.scratch/payload.json from the confirmed <run>/final-review.md (decisions and wording),
+#       the Targets table of <run>/context.md (account, author) and the reviewer reports (finding ids).
+#       Prints `payload: <path>` and `payload-sha256: <64 hex>`. Refuses (exit 2, no payload) when
+#       final-review.md is not confirmed, an item cannot be placed, or a visible text holds an internal
+#       reference (reviewer finding id, item number, fingerprint, decision or design id); every problem is
+#       listed on stderr and ONE `publish` error record with `[you]` rewording fixes goes to final-review.md.
+#   gh-publish preview <run> [--against <payload.<sha7>.json>]
+#       Builds the payload again, runs the static guards (no network) and prints the human preview (the
+#       decision, summary, line comments, thread replies and reactions; with --against only the elements that
+#       changed), ending with the line `payload-sha256: <64 hex>`. Keeps <run>/.scratch/payload.<sha7>.json.
+#   gh-publish post    <run> --sha <hex> [--allow-draft] [--allow-closed] [--allow-moved]
+#       Posts the previewed payload per PR, in this order: ONE atomic review (POST …/pulls/{n}/reviews: event,
+#       body, comments[], commit_id), then each thread reply, then each reaction. Appends `## Publish results`
+#       and `## Errors` (through review-error.sh, kind publish) to <run>/final-review.md and prints one line
+#       per element on stdout:  posted|skipped|failed <review|reply|react> <slug> <url|E-id>
+#       (error records go to stderr). Re-entry is idempotent: elements already listed under
+#       `## Publish results` are skipped.
+#   Guards (exit 2, NOTHING posted; every violation is listed on stderr): final-review.md is confirmed;
+#       --sha equals the payload sha256; well-formed payload (version 1, run id, hidden markers); every PR is
+#       a `role review` target, open (--allow-draft / --allow-closed), with the head at the reviewed commit
+#       (--allow-moved posts against the reviewed commit; a refused move records the choice as a `[you]` fix);
+#       no comment anchored `unresolved` / `outside-diff`; no APPROVE / REQUEST_CHANGES on the mapped account's
+#       own PR; REQUEST_CHANGES has a visible body; the payload account is the one mapped to the repo; no
+#       internal references in any visible text.
+#   Retry: transient errors only (no HTTP status, 5xx, 429, 403 with rate-limit headers or message), at most
+#       publish_max_attempts, backoff publish_backoff_seconds or retry-after / reset; a wait longer than
+#       publish_max_wait_seconds stops the run with an [auto] fix. The marker of an element is looked up
+#       before every retry: found means recorded, never posted twice.
+# Reads go through the sibling gh-ro; writes use `gh` from PATH with the mapped account's token as a
+# per-command GH_TOKEN (never exported, printed, logged or written to run files). RW_NOW is test-only.
+# Exit: 0 done · 2 refused by a guard or a build problem, or usage error (nothing posted) · 5 some element failed.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rw-common.sh
+. "$HERE/lib/rw-common.sh"
+# shellcheck source=lib/rw-publish-build.sh
+. "$HERE/lib/rw-publish-build.sh"
+# shellcheck source=lib/rw-publish-guards.sh
+. "$HERE/lib/rw-publish-guards.sh"
+# shellcheck source=lib/rw-publish-preview.sh
+. "$HERE/lib/rw-publish-preview.sh"
+# shellcheck source=lib/rw-publish-post.sh
+. "$HERE/lib/rw-publish-post.sh"
+RW_PROG="gh-publish"
+
+subcommand=""
+run_argument=""
+against_file=""
+want_sha=""
+rw_publish_allow_draft=0
+rw_publish_allow_closed=0
+rw_publish_allow_moved=0
+
+require_subcommand() { # the option is valid only with the given subcommand
+  [ "$subcommand" = "$1" ] || rw_die "$2 is only valid with $1"
+}
+
+parse_options() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h | --help) rw_usage 0 ;;
+      --against) require_subcommand preview "$1"; rw_require_value "$1" "$#"; against_file="$2"; shift 2 ;;
+      --sha) require_subcommand post "$1"; rw_require_value "$1" "$#"; want_sha="$2"; shift 2 ;;
+      --allow-draft) require_subcommand post "$1"; rw_publish_allow_draft=1; shift ;;
+      --allow-closed) require_subcommand post "$1"; rw_publish_allow_closed=1; shift ;;
+      --allow-moved) require_subcommand post "$1"; rw_publish_allow_moved=1; shift ;;
+      -*) rw_die "unknown option '$1'" ;;
+      *) rw_die "unexpected argument '$1'" ;;
+    esac
+  done
+  if [ "$subcommand" = post ]; then
+    [ -n "$want_sha" ] || rw_die "post needs --sha <hex> (from the preview)"
+    rw_valid_sha256 "$want_sha" || rw_die "--sha must be the 64 hex characters printed by the preview"
+  fi
+}
+
+parse_args() {
+  [ $# -ge 1 ] || rw_usage 2
+  case "$1" in
+    -h | --help) rw_usage 0 ;;
+    build | preview | post) subcommand="$1" ;;
+    *) rw_die "unknown subcommand '$1' (build|preview|post)" ;;
+  esac
+  shift
+  [ $# -ge 1 ] || rw_usage 2
+  case "$1" in
+    -h | --help) rw_usage 0 ;;
+    -*) rw_die "the run folder comes right after the subcommand (got '$1')" ;;
+  esac
+  run_argument="$1"
+  shift
+  parse_options "$@"
+}
+
+run_post() {
+  rw_publish_static_guards
+  rw_publish_guard_sha "$want_sha"
+  [ -s "$rw_publish_tmp/violations.txt" ] || rw_publish_live_guards
+  rw_publish_refuse || return $?
+  rw_publish_post
+}
+
+main() {
+  local status
+  parse_args "$@"
+  rw_publish_init "$run_argument"
+  trap 'rm -rf "$rw_publish_tmp"' EXIT
+  case "$subcommand" in
+    build) rw_publish_build ;;
+    preview) rw_publish_preview "$against_file" ;;
+    post)
+      [ -f "$rw_publish_payload" ] || rw_die "payload not found: $rw_publish_payload (run build and preview first)"
+      jq -e 'type == "object"' "$rw_publish_payload" >/dev/null 2>&1 || rw_die "malformed payload: not a JSON object ($rw_publish_payload)"
+      run_post
+      ;;
+  esac
+  status=$?
+  exit "$status"
+}
+
+main "$@"

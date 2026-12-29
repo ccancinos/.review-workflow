@@ -1,0 +1,4 @@
+1	text=const total = items.reduce(sum, 0);
+2	text=  two leading spaces are kept
+3	text=
+4	text=| a pipe · and a dot

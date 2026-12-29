@@ -1,0 +1,294 @@
+#!/bin/bash
+# tests/stubs/gh — offline stand-in for `gh`. tests/lib.sh puts tests/stubs FIRST on PATH, so every
+# `gh` call of a test lands here. Bash 3.2 compatible. Used by the tests of gh-ro, gh-publish,
+# review-diff.sh, review-anchor.sh and the tracker / history checks.
+#
+# ENVIRONMENT (all optional)
+#   FAKE_GH_LOG       file; every call appends one line  <n>|<args>|tok=<GH_TOKEN|->|input=<file|stdin|->
+#                     <n> = 1-based call number; <args> = "$*"; tok = the GH_TOKEN the call saw
+#                     ("-" if unset); input = the --input value ("stdin" for `--input -`, "-" if none).
+#                     Parse with: n = text before the first '|'; input/tok = the last two '|' fields.
+#                     A body passed with --input (file or stdin) is copied to $FAKE_GH_LOG.bodies/<n>.
+#   FAKE_GH_STATE     state dir (call counter, per-block use counts, created posts).
+#                     Default: "$FAKE_GH_LOG.state" (or $TMPDIR/fake-gh.log.state without a log).
+#   FAKE_GH_ACCOUNTS  comma list of logged-in accounts, e.g. "acct-work,acct-personal" (first = active)
+#   FAKE_GH_SCRIPT    replay script for every call not handled by the built-ins below
+#
+# BUILT-IN CALLS (answered from FAKE_GH_ACCOUNTS, never from the script)
+#   gh --version                       → "gh version 0.0.0 (fake)"
+#   gh auth status [--json hosts]      → {"hosts":{"github.com":[{"login":..,"state":"success",
+#                                         "active":..,"host":"github.com"},…]}}
+#   gh auth token --user X             → "tok-X" if X is in the list, else stderr + exit 1
+#   gh auth token                      → "tok-<first account>"
+#   gh api user [--jq .login]          → login derived from GH_TOKEN=tok-X (X); GH_TOKEN unset → first
+#                                         account; any other token → "Bad credentials (HTTP 401)", exit 1
+#
+# REPLAY SCRIPT GRAMMAR (FAKE_GH_SCRIPT): blocks separated by blank lines; lines starting with '#'
+# outside a body are comments. Blocks are tried in file order; the first one that matches and still
+# has budget answers the call.
+#   match: <ERE>        extended regex tested against the joined args ("$*"). Missing → matches all.
+#   status: <n>         HTTP status (default 200). 2xx → stdout body, exit 0.
+#                       Other → stdout body, stderr "gh: <message> (HTTP <n>)", exit 1 (like gh api).
+#   headers: <k: v; k2: v2>   response headers, shown only when the call has -i/--include
+#                             (preceded by an "HTTP/2.0 <status> <text>" line and followed by a blank line)
+#   body: <text|@file>  response body. Text may continue on following non-key lines. "@file" reads a
+#                       file (relative paths are relative to the script's directory). "@created" renders
+#                       a JSON array of the posts recorded by `mode: post-then-timeout` so far; each
+#                       element is {id,user:{login},html_url,state:"COMMENTED"} merged with the posted
+#                       JSON body (so .body, .commit_id, .content, .path are present) — use it to answer
+#                       "does my marker already exist?" lookups.
+#   mode: normal | post-then-timeout
+#                       post-then-timeout: record the call's body (--input body, or -f/-F/--field/
+#                       --raw-field pairs) as CREATED (author = login of GH_TOKEN), then exit 124 with
+#                       no output (the post happened but the client saw a timeout).
+#   times: <n>          the block answers at most n matching calls, then later blocks are tried.
+# No block matches → stderr "fake-gh: unscripted call: <args>", exit 1.
+#
+# Example script ("500 twice, then 200"):
+#   match: api repos/acme/web/pulls/87/reviews
+#   status: 503
+#   times: 2
+#
+#   match: api repos/acme/web/pulls/87/reviews
+#   status: 200
+#   body: {"id": 900, "html_url": "https://github.com/acme/web/pull/87#pullrequestreview-900"}
+set -u
+
+args="$*"
+tok="${GH_TOKEN:--}"
+log="${FAKE_GH_LOG:-}"
+state="${FAKE_GH_STATE:-${log:-${TMPDIR:-/tmp}/fake-gh.log}.state}"
+mkdir -p "$state"
+
+# ---- call number ----------------------------------------------------------------------------
+n=1
+[ -f "$state/calls" ] && n=$(( $(cat "$state/calls") + 1 ))
+printf '%s\n' "$n" >"$state/calls"
+
+# ---- input body and -f fields -----------------------------------------------------------------
+input="-"
+stdin_in=0
+prev=""
+fields="{}"
+for a in "$@"; do
+  case "$prev" in
+    --input)
+      input="$a"
+      [ "$a" = "-" ] && stdin_in=1
+      ;;
+    -f | -F | --field | --raw-field)
+      case "$a" in
+        *=*) fields="$(jq -c --arg k "${a%%=*}" --arg v "${a#*=}" '. + {($k): $v}' <<<"$fields")" ;;
+      esac
+      ;;
+  esac
+  case "$a" in
+    --input=*) input="${a#--input=}" ;;
+  esac
+  prev="$a"
+done
+
+bodyfile="$state/body-$n"
+logged_input="-"
+if [ "$stdin_in" = 1 ]; then
+  logged_input="stdin"
+  cat >"$bodyfile"
+elif [ "$input" != "-" ]; then
+  logged_input="$input"
+  if [ -f "$input" ]; then cp "$input" "$bodyfile"; else : >"$bodyfile"; fi
+elif [ "$fields" != "{}" ]; then
+  printf '%s\n' "$fields" >"$bodyfile"
+else
+  : >"$bodyfile"
+fi
+
+if [ -n "$log" ]; then
+  printf '%s|%s|tok=%s|input=%s\n' "$n" "$args" "$tok" "$logged_input" >>"$log"
+  if [ "$logged_input" != "-" ]; then
+    mkdir -p "$log.bodies"
+    cp "$bodyfile" "$log.bodies/$n"
+  fi
+fi
+
+# ---- helpers ----------------------------------------------------------------------------------
+first_account() {
+  local IFS=,
+  set -- ${FAKE_GH_ACCOUNTS:-}
+  printf '%s' "${1:-}"
+}
+
+has_account() { # has_account X
+  local IFS=, a
+  for a in ${FAKE_GH_ACCOUNTS:-}; do [ "$a" = "$1" ] && return 0; done
+  return 1
+}
+
+login_of_token() {
+  case "$tok" in
+    tok-*) printf '%s' "${tok#tok-}" ;;
+    -) first_account ;;
+    *) return 1 ;;
+  esac
+}
+
+status_text() {
+  case "$1" in
+    200) echo OK ;; 201) echo Created ;; 202) echo Accepted ;; 204) echo "No Content" ;;
+    400) echo "Bad Request" ;; 401) echo Unauthorized ;; 403) echo Forbidden ;; 404) echo "Not Found" ;;
+    406) echo "Not Acceptable" ;; 409) echo Conflict ;; 422) echo "Unprocessable Entity" ;;
+    429) echo "Too Many Requests" ;; 500) echo "Internal Server Error" ;; 502) echo "Bad Gateway" ;;
+    503) echo "Service Unavailable" ;; 504) echo "Gateway Timeout" ;; *) echo "Status $1" ;;
+  esac
+}
+
+# ---- built-ins --------------------------------------------------------------------------------
+case "${1:-}" in
+  --version)
+    echo "gh version 0.0.0 (fake)"
+    exit 0
+    ;;
+esac
+
+case "${1:-} ${2:-}" in
+  "auth status")
+    printf '{"hosts":{"github.com":['
+    sep=""
+    active="true"
+    IFS=,
+    for a in ${FAKE_GH_ACCOUNTS:-}; do
+      printf '%s{"login":"%s","state":"success","active":%s,"host":"github.com"}' "$sep" "$a" "$active"
+      sep=","
+      active="false"
+    done
+    unset IFS
+    printf ']}}\n'
+    exit 0
+    ;;
+  "auth token")
+    user=""
+    prev=""
+    for a in "$@"; do
+      [ "$prev" = "--user" ] && user="$a"
+      prev="$a"
+    done
+    [ -z "$user" ] && user="$(first_account)"
+    if [ -n "$user" ] && has_account "$user"; then
+      printf 'tok-%s\n' "$user"
+      exit 0
+    fi
+    echo "no oauth token found for ${user:-<none>}" >&2
+    exit 1
+    ;;
+  "api user")
+    if login="$(login_of_token)" && [ -n "$login" ]; then
+      case "$args" in
+        *.login*) printf '%s\n' "$login" ;;
+        *) printf '{"login":"%s"}\n' "$login" ;;
+      esac
+      exit 0
+    fi
+    echo "gh: Bad credentials (HTTP 401)" >&2
+    exit 1
+    ;;
+esac
+
+# ---- replay script ----------------------------------------------------------------------------
+include=0
+case " $* " in *" -i "* | *" --include "*) include=1 ;; esac
+
+record_created() {
+  local login obj
+  login="$(login_of_token 2>/dev/null)" || login=""
+  if [ -s "$bodyfile" ] && jq -e 'type == "object"' "$bodyfile" >/dev/null 2>&1; then
+    obj="$(jq -c . "$bodyfile")"
+  else
+    obj="{}"
+  fi
+  jq -cn --argjson id "$((n + 1000))" --arg login "$login" --argjson b "$obj" \
+    '{id: $id, user: {login: $login}, html_url: ("https://github.com/fake/created/" + ($id|tostring)), state: "COMMENTED"} + $b' \
+    >>"$state/created.jsonl"
+}
+
+respond() { # uses block variables: status headers body mode
+  local st="${status:-200}" text out
+  if [ "${mode:-normal}" = "post-then-timeout" ]; then
+    record_created
+    exit 124
+  fi
+  case "$body" in
+    "@created")
+      if [ -f "$state/created.jsonl" ]; then out="$(jq -s -c . "$state/created.jsonl")"; else out="[]"; fi
+      ;;
+    @*)
+      f="${body#@}"
+      case "$f" in /*) ;; *) f="$(dirname "$FAKE_GH_SCRIPT")/$f" ;; esac
+      out="$(cat "$f")"
+      ;;
+    *) out="$body" ;;
+  esac
+  if [ "$include" = 1 ]; then
+    text="$(status_text "$st")"
+    printf 'HTTP/2.0 %s %s\r\n' "$st" "$text"
+    if [ -n "${headers:-}" ]; then
+      printf '%s\n' "$headers" | tr ';' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' | while IFS= read -r h; do
+        printf '%s\r\n' "$h"
+      done
+    fi
+    printf '\r\n'
+  fi
+  [ -n "$out" ] && printf '%s\n' "$out"
+  case "$st" in
+    2??) exit 0 ;;
+    *)
+      msg="$(printf '%s' "$out" | jq -r '.message // empty' 2>/dev/null)"
+      echo "gh: ${msg:-$(status_text "$st")} (HTTP $st)" >&2
+      exit 1
+      ;;
+  esac
+}
+
+try_block() { # evaluates the block collected in the variables below; exits if it answers
+  [ "$have" = 1 ] || return 1
+  local used=0
+  if [ -n "${match:-}" ]; then
+    [[ $args =~ $match ]] || return 1
+  fi
+  [ -f "$state/blk-$idx" ] && used="$(cat "$state/blk-$idx")"
+  if [ -n "${times:-}" ] && [ "$used" -ge "$times" ]; then return 1; fi
+  printf '%s\n' "$((used + 1))" >"$state/blk-$idx"
+  respond
+}
+
+if [ -n "${FAKE_GH_SCRIPT:-}" ] && [ -f "$FAKE_GH_SCRIPT" ]; then
+  idx=0 have=0 match="" status="" headers="" body="" mode="" times="" last=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      *[![:space:]]*) ;;
+      *)
+        try_block
+        [ "$have" = 1 ] && idx=$((idx + 1))
+        have=0 match="" status="" headers="" body="" mode="" times="" last=""
+        continue
+        ;;
+    esac
+    case "$line" in
+      "#"*) [ "$last" = "body" ] || continue ;;
+    esac
+    case "$line" in
+      match:*) have=1 match="${line#match:}" match="${match# }" last=match ;;
+      status:*) have=1 status="${line#status:}" status="${status# }" last=status ;;
+      headers:*) have=1 headers="${line#headers:}" headers="${headers# }" last=headers ;;
+      body:*) have=1 body="${line#body:}" body="${body# }" last=body ;;
+      mode:*) have=1 mode="${line#mode:}" mode="${mode# }" last=mode ;;
+      times:*) have=1 times="${line#times:}" times="${times# }" last=times ;;
+      *)
+        if [ "$last" = "body" ]; then body="$body
+$line"; fi
+        ;;
+    esac
+  done <"$FAKE_GH_SCRIPT"
+  try_block
+fi
+
+echo "fake-gh: unscripted call: $args" >&2
+exit 1

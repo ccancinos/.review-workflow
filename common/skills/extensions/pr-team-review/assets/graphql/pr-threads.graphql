@@ -1,0 +1,17 @@
+# Follow-up: all review threads of one PR, up to 100 comments per thread.
+# A thread with more than 100 comments is reported incomplete by gate.jq.
+query($owner: String!, $name: String!, $number: Int!, $first: Int = 100, $endCursor: String) {
+  rateLimit { cost remaining resetAt }
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviewThreads(first: $first, after: $endCursor) {
+        totalCount
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id isResolved path line originalLine
+          comments(first: 100) { totalCount nodes { id url author { login __typename } body createdAt diffHunk } }
+        }
+      }
+    }
+  }
+}

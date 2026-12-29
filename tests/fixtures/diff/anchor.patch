@@ -1,0 +1,39 @@
+diff --git a/src/orders.ts b/src/orders.ts
+index 1111111..2222222 100644
+--- a/src/orders.ts
++++ b/src/orders.ts
+@@ -10,5 +10,6 @@ createOrder
+ const a = 1;
+-const b = 2;
++const b = 3;
++const c = 4;
+ const d = 5;
+ const dup = 1;
+ const e = 6;
+@@ -40,4 +41,5 @@ go
+ function go() {
+   const dup = 1;
++  return go2();
+   return 1;
+ }
+diff --git a/src/a.ts b/src/b.ts
+similarity index 90%
+rename from src/a.ts
+rename to src/b.ts
+--- a/src/a.ts
++++ b/src/b.ts
+@@ -1,2 +1,2 @@
+ keep
+-old
++new
+diff --git a/assets/logo.png b/assets/logo.png
+Binary files a/assets/logo.png and b/assets/logo.png differ
+diff --git a/src/multi.ts b/src/multi.ts
+--- a/src/multi.ts
++++ b/src/multi.ts
+@@ -1,4 +1,4 @@
+ line one
+ 	line  two
+ line three
+-x
++y

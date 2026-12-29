@@ -1,0 +1,9 @@
+#!/bin/bash
+# tests/stubs/sleep — stand-in for `sleep` that never waits. tests/lib.sh puts tests/stubs first on PATH.
+# Appends the requested duration (the arguments, joined by spaces) as one line to $STUB_SLEEP_LOG, when
+# that variable names a file, and returns at once. Without STUB_SLEEP_LOG it only returns.
+# Exit: always 0.
+if [ -n "${STUB_SLEEP_LOG:-}" ]; then
+  printf '%s\n' "$*" >>"$STUB_SLEEP_LOG"
+fi
+exit 0

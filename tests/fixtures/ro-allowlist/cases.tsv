@@ -1,0 +1,100 @@
+# Shared case table for gh-ro and `pr-team-review ghread`: the allowlists must not drift apart.
+# One case per line, fields separated by TAB: expected_exit TAB arg TAB arg ...  (every arg is one field,
+# so an arg may contain spaces). The repo is always acme/api and is not part of the args. {FIX} is replaced
+# by the folder of this file. expected_exit: 0 = reaches gh and succeeds, 2 = refused before anything is sent.
+# A line with only an exit code is a call without gh arguments.
+#
+# allowed reads
+0	pr	view	1	--json	title
+0	pr	diff	1
+0	pr	list
+0	pr	list	--search	"PROJ-142"	--state	open
+0	pr	view	1	-R	acme/api
+0	pr	view	1	--repo=ACME/API
+0	issue	view	5
+0	issue	list
+0	search	prs	fix	--repo	acme/api
+0	search	issues	x
+0	search	code	y
+0	repo	view
+0	repo	view	--json	name
+0	repo	view	acme/api
+0	api	repos/acme/api/pulls/1
+0	api	-X	GET	repos/acme/api/pulls/1
+0	api	--method	get	repos/acme/api/pulls/1
+0	api	-XGET	repos/acme/api/pulls/1
+0	api	--method=GET	repos/acme/api/pulls/1
+0	api	--paginate	repos/acme/api/pulls/1
+0	api	-i	repos/acme/api/pulls/1
+0	api	repos/acme/api/pulls/1	--jq	.number
+0	api	-q	.number	repos/acme/api/pulls/1
+0	api	-H	Accept: application/vnd.github.diff	repos/acme/api/pulls/1
+0	api	repos/acme/api/contents/src/a.ts?ref=main
+0	api	graphql	-f	query=query { viewer { login } }
+0	api	graphql	--paginate	--slurp	-F	query=@{FIX}/read.graphql	-f	owner=acme	-F	n=42
+# commands that write or are not on the list
+2	pr	comment	1	--body	x
+2	pr	merge	1
+2	pr	review	1	--approve
+2	pr
+2	issue	create	--title	x
+2	issue	comment	1	--body	x
+2	search	commits	x
+2	repo	delete	acme/api
+2	repo
+2	auth	token
+2	auth	status
+2	gist	create
+2	workflow	run	ci.yml
+# repo pinning
+2	pr	view	1	-R	other/repo
+2	pr	view	1	--repo	other/repo
+2	pr	view	1	--repo=other/repo
+2	pr	view	1	-Rother/repo
+2	pr	view	1	-R
+2	repo	view	other/repo
+# api: method, fields, bodies
+2	api	-X	POST	repos/acme/api/issues
+2	api	-X	DELETE	repos/acme/api
+2	api	--method=PATCH	repos/acme/api
+2	api	-XPUT	repos/acme/api
+2	api	--method	DELETE	repos/acme/api
+2	api	repos/acme/api	-X
+2	api	repos/acme/api	-f	title=x
+2	api	repos/acme/api	-F	title=x
+2	api	repos/acme/api	--raw-field	title=x
+2	api	repos/acme/api	--field=title=x
+2	api	repos/acme/api	-ftitle=x
+2	api	repos/acme/api	--input	{FIX}/read.graphql
+2	api	repos/acme/api	--input={FIX}/read.graphql
+2	api	repos/acme/api	--input	-
+# api: host and method override
+2	api	--hostname	evil.example	repos/acme/api
+2	api	--hostname=evil.example	repos/acme/api
+2	api	-H	X-HTTP-Method-Override: DELETE	repos/acme/api
+2	api	-H	x-http-method-override: PUT	repos/acme/api
+2	api	-H	X-HTTP-METHOD-OVERRIDE: delete	repos/acme/api
+2	api	--header=X-HTTP-Method-Override:DELETE	repos/acme/api
+2	api	-HX-HTTP-Method-Override:PATCH	repos/acme/api
+# api: unknown flags and shapes
+2	api	--unknown-flag	repos/acme/api
+2	api	-z	repos/acme/api
+2	api	--paginate=true	repos/acme/api
+2	api	--	repos/acme/api
+2	api	repos/acme/api	-q
+2	api	repos/acme/api	repos/acme/web
+2	api	https://evil.example/repos/acme/api
+2	api	--paginate
+2	api
+# api graphql
+2	api	graphql	-f	query=mutation { addStar(input: {}) { clientMutationId } }
+2	api	graphql	-f	query=MuTaTiOn { x }
+2	api	graphql	-F	query=@{FIX}/write.graphql
+2	api	graphql	-F	query=@{FIX}/missing.graphql
+2	api	graphql	-F	query=@-
+2	api	graphql	-f	owner=acme
+2	api	graphql	-f	notakeyvalue
+2	api	graphql	--input	{FIX}/read.graphql
+2	api	graphql	-f	query=query { viewer { login } }	-X	POST
+# no gh arguments
+2

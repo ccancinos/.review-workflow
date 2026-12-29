@@ -1,0 +1,8 @@
+1	number=3	fp=fp-1a2b3c4d	decision=publish-new	slug=acme-web-87	rest=posting per-place	posting=per-place	in_reply_to=	comment_id=	thread=	emoji=
+2	number=4	fp=fp-5e6f7a8b	decision=reply	slug=acme-web-87	rest=thread https://example.test/t/1 · in_reply_to 123456	posting=	in_reply_to=123456	comment_id=	thread=https://example.test/t/1	emoji=
+3	number=5	fp=fp-9c0d1e2f	decision=react-👍	slug=acme-web-87	rest=comment 123999	posting=	in_reply_to=	comment_id=123999	thread=	emoji=👍
+4	number=6	fp=fp-0a1b2c3d	decision=discard	slug=acme-web-87	rest=reason: not actionable	posting=	in_reply_to=	comment_id=	thread=	emoji=
+5	number=7	fp=fp-7a7a7a7a	decision=publish-new	slug=acme-api-298	rest=posting single	posting=single	in_reply_to=	comment_id=	thread=	emoji=
+6	number=8	fp=fp-1a2b3c4d	decision=question	slug=acme-web-87	rest=	posting=	in_reply_to=	comment_id=	thread=	emoji=
+7	number=9	fp=fp-1a2b3c4d	decision=follow-up	slug=acme-web-87	rest=	posting=	in_reply_to=	comment_id=	thread=	emoji=
+12	number=13	fp=fp-1a2b3c4d	decision=react-❤️	slug=acme-web-87	rest=comment 5	posting=	in_reply_to=	comment_id=5	thread=	emoji=❤️

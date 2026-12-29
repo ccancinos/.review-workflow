@@ -1,0 +1,10 @@
+- Location: acme-api-298 · src/orders.ts · RIGHT · 58-60 · line
+- Location: acme-web-87 · src/x.ts · LEFT · 61 · line
+- Also at: acme-web-87 · src/cart.ts · RIGHT · 22 · line
+- Location: acme-web-87 · src/x.ts · - · - · file
+- Location: acme-web-87 · - · - · - · pr
+- Location: acme-web-87 · src/x.ts · RIGHT · 58
+- Location: acme-web-87
+- Also at:   acme-api-298 · src/y.ts · RIGHT · 10-12 · line
+  - Location: an indented line is not a location
+Location: acme-web-87 · src/x.ts · RIGHT · 58 · line

@@ -1,0 +1,5 @@
+1	slug=acme-web-87	type=pr	repo=acme/web	number=87	head=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	role=review	own=no	publish=enabled	rest=pr acme/web#87 · head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · role review · own no · publish enabled
+2	slug=acme-api-298	type=pr	repo=acme/api	number=298	head=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	role=context	own=yes	publish=disabled(merged)	rest=pr acme/api#298 · head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb · role context · own yes · publish disabled(merged)
+3	slug=acme-web-branch-feat-x	type=branch	repo=	number=	head=cccccccccccccccccccccccccccccccccccccccc	role=	own=	publish=never	rest=branch · head cccccccccccccccccccccccccccccccccccccccc · publish never
+4	slug=acme-web-wip-main	type=wip	repo=	number=	head=dddddddddddddddddddddddddddddddddddddddd	role=	own=	publish=never	rest=wip · head dddddddddddddddddddddddddddddddddddddddd · publish never
+5	slug=acme-web-87	type=	repo=	number=	head=	role=	own=	publish=	rest=

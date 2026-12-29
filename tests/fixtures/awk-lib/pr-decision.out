@@ -1,0 +1,5 @@
+1	slug=acme-web-87	decision=REQUEST_CHANGES	rest=(suggested REQUEST_CHANGES: 1 Blocking)
+2	slug=acme-api-298	decision=COMMENT	rest=
+3	slug=acme-api-298	decision=COMMENT	rest=(own PR: Approve/Request changes unavailable)
+4	slug=acme-web-branch-feat-x	decision=SKIP	rest=
+5	slug=acme-web-87	decision=APPROVE	rest=

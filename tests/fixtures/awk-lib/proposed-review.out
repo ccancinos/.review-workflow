@@ -1,0 +1,5 @@
+8	number=1	kind=systemic	severity=Major
+20	number=2	kind=finding	severity=Blocking
+27	number=3	kind=finding	severity=Major
+30	number=4	kind=finding	severity=Minor
+38	number=5	kind=finding	severity=Minor

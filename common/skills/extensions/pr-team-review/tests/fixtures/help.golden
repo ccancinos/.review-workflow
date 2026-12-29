@@ -1,0 +1,23 @@
+usage: pr-team-review <command> [options]
+
+  init [--gitignore|--no-gitignore]   discover repos and gh accounts, write config.json
+  repos list [--json]                 show repos: enabled, account, cursor
+  repos enable|disable <name>         toggle one repo
+  sync [--repo <name>] [--since <date>]
+                                      download review history for enabled repos
+  index --rebuild [--repo <name>] [--fixtures <raw dir>]
+                                      rebuild prs/ and derived files from complete raw files
+  status [--json]                     freshness, last run, counts per repo
+  query [filters]                     bounded search over the local index (see query --help)
+  reviews --ticket <KEY> | --pr <n> --repo <name> [--all] [--export <dir>] [--json]
+                                      list saved review reports (latest per PR)
+  ghread --repo <owner/name> -- <gh args>
+                                      read-only gh call with the repo's mapped account
+  schedule install [--at HH:MM,...] [--dry-run] | uninstall [--dry-run]
+                                      optional launchd job (macOS)
+
+Data dir: <ROOT>/.reviews/knowledge/history/ (override (tests): $PR_TEAM_REVIEW_DIR).
+ROOT = nearest parent with a harness marker dir, else git toplevel, else the
+current directory.
+Exit codes: 0 ok, 1 unexpected, 2 usage, 3 missing dependency, 4 auth/identity,
+5 incomplete run, 6 config/data.

@@ -1,0 +1,16 @@
+{
+  "run_id": "2026-08-01T10:00:00Z", "repo": "widgets", "cursor_from": "2026-07-31T10:00:00Z", "cursor_to": "2026-08-01T10:00:00Z",
+  "profile": {}, "threshold": 3, "pr_count": 1, "above_threshold": [5],
+  "prs": [
+    { "repo": "widgets", "number": 5, "title": "Validate widget input", "url": "https://github.com/acme/widgets/pull/5",
+      "state": "OPEN", "draft": false, "author": "dave", "base": "main",
+      "created_at": "2026-07-30T09:00:00Z", "updated_at": "2026-08-01T09:00:00Z", "merged_at": null,
+      "body": "Adds validation.", "diff_stat": { "additions": 10, "deletions": 1, "changed_files": 1 },
+      "files": ["src/foo.ts"],
+      "bot_reviews": [ { "id": "PRR_LB1", "author": "ci-bot", "body": "lint ok", "at": "2026-07-30T09:10:00Z" } ],
+      "human_reviews": [ { "author": "alice", "state": "COMMENTED", "body": "issue (blocking): validate input before saving" } ],
+      "inline_comments": [ { "id": "PRRC_L1", "author": "bob", "path": "src/foo.ts", "resolved": false, "body": "suggestion: extract helper", "at": "2026-07-31T10:00:00Z", "diff_hunk": "@@ -1 +1 @@\n+x" } ],
+      "issue_comments": [ { "id": "IC_L1", "author": "carol", "body": "thanks", "at": "2026-07-31T11:00:00Z" } ],
+      "human_comment_count": 3 }
+  ]
+}

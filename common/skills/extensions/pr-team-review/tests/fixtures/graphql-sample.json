@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "run_id": "2026-10-01T100000Z",
+  "repo": "acme/widgets",
+  "window": { "from": "2026-09-01T00:00:00Z", "to": "2026-10-01T10:00:00Z" },
+  "chunks": [
+    {
+      "from": "2026-09-01T00:00:00Z",
+      "to": "2026-10-01T10:00:00Z",
+      "issueCount": 3,
+      "collected": 3,
+      "pages": 1,
+      "cost": 1,
+      "overflow": false,
+      "pages_data": [
+        {
+          "data": {
+            "rateLimit": { "cost": 1, "remaining": 4990, "resetAt": "2026-10-01T11:00:00Z" },
+            "search": {
+              "issueCount": 3,
+              "pageInfo": { "hasNextPage": false, "endCursor": "Y3Vyc29yOjM=" },
+              "nodes": [
+                {
+                  "number": 12, "title": "Extract tax helper (WID-7)", "url": "https://github.com/acme/widgets/pull/12",
+                  "state": "MERGED", "isDraft": false,
+                  "createdAt": "2026-09-10T09:00:00Z", "updatedAt": "2026-09-12T15:00:00Z", "mergedAt": "2026-09-12T15:00:00Z",
+                  "body": "Moves the rounding logic into a helper.",
+                  "author": { "login": "carol", "__typename": "User" },
+                  "repository": { "nameWithOwner": "acme/widgets" },
+                  "baseRefName": "main", "headRefName": "feat/WID-7-tax-helper",
+                  "additions": 40, "deletions": 12, "changedFiles": 2,
+                  "files": { "totalCount": 2, "nodes": [ { "path": "src/tax/calc.ts" }, { "path": "src/tax/calc.test.ts" } ] },
+                  "reviews": { "totalCount": 3, "nodes": [
+                    { "id": "PRR_a1", "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-3031", "author": { "login": "alice", "__typename": "User" }, "state": "CHANGES_REQUESTED", "body": "**issue (blocking)**: rounding must use banker's rounding.", "submittedAt": "2026-09-11T10:00:00Z" },
+                    { "id": "PRR_a2", "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-3032", "author": { "login": "alice", "__typename": "User" }, "state": "APPROVED", "body": "", "submittedAt": "2026-09-12T14:00:00Z" },
+                    { "id": "PRR_b1", "url": "https://github.com/acme/widgets/pull/12#pullrequestreview-3041", "author": { "login": "ci-bot", "__typename": "Bot" }, "state": "COMMENTED", "body": "Coverage: 91%", "submittedAt": "2026-09-10T09:05:00Z" }
+                  ] },
+                  "comments": { "totalCount": 1, "nodes": [
+                    { "id": "IC_c1", "url": "https://github.com/acme/widgets/pull/12#issuecomment-301", "author": { "login": "deps-helper[bot]", "__typename": "Bot" }, "body": "Dependency report attached.", "createdAt": "2026-09-10T09:06:00Z" }
+                  ] },
+                  "reviewThreads": { "totalCount": 3, "nodes": [
+                    { "id": "PRRT_t1", "isResolved": true, "path": "src/tax/calc.ts", "line": 42, "comments": { "totalCount": 2, "nodes": [
+                      { "id": "PRRC_1", "url": "https://github.com/acme/widgets/pull/12#discussion_r101", "author": { "login": "bob", "__typename": "User" }, "body": "suggestion: extract helper for the rounding step", "createdAt": "2026-09-11T10:05:00Z", "diffHunk": "@@ -40,3 +40,5 @@\n+const r = Math.round(x);" },
+                      { "id": "PRRC_2", "url": "https://github.com/acme/widgets/pull/12#discussion_r102", "author": { "login": "carol", "__typename": "User" }, "body": "note: done in the next commit", "createdAt": "2026-09-11T12:00:00Z", "diffHunk": "@@ -40,3 +40,5 @@\n+const r = Math.round(x);" }
+                    ] } },
+                    { "id": "PRRT_t2", "isResolved": false, "path": "src/tax/calc.test.ts", "line": 7, "comments": { "totalCount": 1, "nodes": [
+                      { "id": "PRRC_3", "url": "https://github.com/acme/widgets/pull/12#discussion_r103", "author": { "login": "alice", "__typename": "User" }, "body": "nit: name the test after the behaviour", "createdAt": "2026-09-11T10:10:00Z", "diffHunk": "@@ -1,3 +1,8 @@\n+it('works', () => {});" }
+                    ] } }
+                  ] }
+                },
+                {
+                  "number": 11, "title": "Add widget cache", "url": "https://github.com/acme/widgets/pull/11",
+                  "state": "OPEN", "isDraft": false,
+                  "createdAt": "2026-09-05T09:00:00Z", "updatedAt": "2026-09-20T09:00:00Z", "mergedAt": null,
+                  "body": "Caches widget lookups. Follow-up to WID-7.",
+                  "author": { "login": "bob", "__typename": "User" },
+                  "repository": { "nameWithOwner": "acme/widgets" },
+                  "baseRefName": "main", "headRefName": "feat/cache",
+                  "additions": 120, "deletions": 3, "changedFiles": 1,
+                  "files": { "totalCount": 1, "nodes": [ { "path": "src/cache/store.ts" } ] },
+                  "reviews": { "totalCount": 1, "nodes": [
+                    { "id": "PRR_c1", "url": "https://github.com/acme/widgets/pull/11#pullrequestreview-3051", "author": { "login": "carol", "__typename": "User" }, "state": "COMMENTED", "body": "question: should the cache expire?", "submittedAt": "2026-09-06T10:00:00Z" }
+                  ] },
+                  "comments": { "totalCount": 1, "nodes": [
+                    { "id": "IC_c2", "url": "https://github.com/acme/widgets/pull/11#issuecomment-302", "author": { "login": "ci-helper", "__typename": "User" }, "body": "Build passed.", "createdAt": "2026-09-05T09:30:00Z" }
+                  ] },
+                  "reviewThreads": { "totalCount": 1, "nodes": [
+                    { "id": "PRRT_t4", "isResolved": false, "path": "src/cache/store.ts", "line": 10, "comments": { "totalCount": 1, "nodes": [
+                      { "id": "PRRC_5", "url": "https://github.com/acme/widgets/pull/11#discussion_r105", "author": { "login": "alice", "__typename": "User" }, "body": "issue(blocking): extract helper so eviction is testable", "createdAt": "2026-09-06T11:00:00Z", "diffHunk": "@@ -0,0 +1,20 @@\n+export class Store {}" }
+                    ] } }
+                  ] }
+                },
+                {
+                  "number": 10, "title": "Docs: README", "url": "https://github.com/acme/widgets/pull/10",
+                  "state": "CLOSED", "isDraft": true,
+                  "createdAt": "2026-09-02T09:00:00Z", "updatedAt": "2026-09-03T09:00:00Z", "mergedAt": null,
+                  "body": "",
+                  "author": { "login": "dave", "__typename": "User" },
+                  "repository": { "nameWithOwner": "acme/widgets" },
+                  "baseRefName": "main", "headRefName": "docs/readme",
+                  "additions": 5, "deletions": 0, "changedFiles": 1,
+                  "files": { "totalCount": 1, "nodes": [ { "path": "README.md" } ] },
+                  "reviews": { "totalCount": 0, "nodes": [] },
+                  "comments": { "totalCount": 0, "nodes": [] },
+                  "reviewThreads": { "totalCount": 0, "nodes": [] }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "followups": [
+    {
+      "number": 12,
+      "connection": "threads",
+      "pages": [
+        {
+          "data": {
+            "rateLimit": { "cost": 1, "remaining": 4989, "resetAt": "2026-10-01T11:00:00Z" },
+            "repository": { "pullRequest": { "reviewThreads": {
+              "totalCount": 3,
+              "pageInfo": { "hasNextPage": false, "endCursor": "Y3Vyc29yOjM=" },
+              "nodes": [
+                { "id": "PRRT_t1", "isResolved": true, "path": "src/tax/calc.ts", "line": 42, "comments": { "totalCount": 2, "nodes": [
+                  { "id": "PRRC_1", "url": "https://github.com/acme/widgets/pull/12#discussion_r101", "author": { "login": "bob", "__typename": "User" }, "body": "suggestion: extract helper for the rounding step", "createdAt": "2026-09-11T10:05:00Z", "diffHunk": "@@ -40,3 +40,5 @@\n+const r = Math.round(x);" },
+                  { "id": "PRRC_2", "url": "https://github.com/acme/widgets/pull/12#discussion_r102", "author": { "login": "carol", "__typename": "User" }, "body": "note: done in the next commit", "createdAt": "2026-09-11T12:00:00Z", "diffHunk": "@@ -40,3 +40,5 @@\n+const r = Math.round(x);" }
+                ] } },
+                { "id": "PRRT_t2", "isResolved": false, "path": "src/tax/calc.test.ts", "line": 7, "comments": { "totalCount": 1, "nodes": [
+                  { "id": "PRRC_3", "url": "https://github.com/acme/widgets/pull/12#discussion_r103", "author": { "login": "alice", "__typename": "User" }, "body": "nit: name the test after the behaviour", "createdAt": "2026-09-11T10:10:00Z", "diffHunk": "@@ -1,3 +1,8 @@\n+it('works', () => {});" }
+                ] } },
+                { "id": "PRRT_t3", "isResolved": false, "path": "src/tax/calc.ts", "line": null, "originalLine": 58, "comments": { "totalCount": 1, "nodes": [
+                  { "id": "PRRC_4", "url": "https://github.com/acme/widgets/pull/12#discussion_r104", "author": { "login": "bob", "__typename": "User" }, "body": "thought: this branch looks unreachable", "createdAt": "2026-09-11T10:20:00Z", "diffHunk": "@@ -55,3 +55,6 @@\n+if (x < 0) return 0;" }
+                ] } }
+              ]
+            } } }
+          }
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

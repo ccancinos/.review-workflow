@@ -1,0 +1,6 @@
+# Fingerprint golden vectors: key<TAB>expected fingerprint.
+# The key is the raw text handed to the script; normalization (lowercase, trim, whitespace runs) is part of what is tested.
+acme/api:src/orders.ts:createOrder:skill:x/rule	fp-6ce174f3
+systemic:PROJ-142:missing-input-validation	fp-36977d7f
+judgment no tests	fp-8b07f13b
+history:team-rule/no-any	fp-3b895cd3

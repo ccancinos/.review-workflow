@@ -1,0 +1,22 @@
+before
+```
+inside text
+- Location: x · y · z · 1 · line
+```
+between
+    ```js
+    code
+    ```
+after
+````
+```js
+inner
+```
+still inside
+````
+inline ```one line``` fence
+- Body: ```inline body```
+  ```
+  body
+  ```
+done

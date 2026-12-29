@@ -1,0 +1,13 @@
+# Follow-up: all conversation (issue) comments of one PR.
+query($owner: String!, $name: String!, $number: Int!, $first: Int = 100, $endCursor: String) {
+  rateLimit { cost remaining resetAt }
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      comments(first: $first, after: $endCursor) {
+        totalCount
+        pageInfo { hasNextPage endCursor }
+        nodes { id url author { login __typename } body createdAt }
+      }
+    }
+  }
+}

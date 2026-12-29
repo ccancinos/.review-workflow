@@ -1,0 +1,47 @@
+diff --git a/src/orders.ts b/src/orders.ts
+index 1111111..2222222 100644
+--- a/src/orders.ts
++++ b/src/orders.ts
+@@ -40,5 +40,7 @@ createOrder
+ const a = 1;
+-const b = 2;
++const b = 3;
++const c = 4;
++const d = 5;
+ const e = 6;
+ const f = 7;
+ const g = 8;
+diff --git a/src/new.ts b/src/new.ts
+new file mode 100644
+--- /dev/null
++++ b/src/new.ts
+@@ -0,0 +1,2 @@
++export const x = 1;
++export const y = 2;
+diff --git a/src/old.ts b/src/old.ts
+deleted file mode 100644
+--- a/src/old.ts
++++ /dev/null
+@@ -1,2 +0,0 @@
+-line one
+-line two
+diff --git a/src/a.ts b/src/b.ts
+similarity index 90%
+rename from src/a.ts
+rename to src/b.ts
+--- a/src/a.ts
++++ b/src/b.ts
+@@ -1,2 +1,2 @@
+ keep
+-old
++new
+diff --git a/assets/logo.png b/assets/logo.png
+Binary files a/assets/logo.png and b/assets/logo.png differ
+diff --git a/notes.txt b/notes.txt
+--- a/notes.txt
++++ b/notes.txt
+@@ -1 +1 @@
+-before
+\ No newline at end of file
++after
+\ No newline at end of file

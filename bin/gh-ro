@@ -1,0 +1,338 @@
+#!/bin/bash
+# gh-ro — the only GitHub READ entry point of the review harness.
+# Invoke as `.review-workflow/bin/gh-ro <owner/repo> <gh args…>` (workspace-relative path).
+#
+#   gh-ro <owner/repo> <gh args…>   run `gh` with the token of the account mapped to <owner/repo>
+#                                   (<ROOT>/.reviews/config.json), ONLY for the allowlisted reads below
+#   gh-ro --accounts                logins known to gh, one per line
+#   gh-ro --probe <owner/repo> [--all]
+#                                   first account (with --all: every account) that can read the repo
+#   gh-ro --login <owner/repo>      login of the MAPPED account only (own-PR detection)
+#   gh-ro -h | --help               this text
+#
+# Allowlist: `pr view|diff|list` · `issue view|list` · `search prs|issues|code` · `repo view` ·
+#   `api <path>` only as GET (no -X/--method other than GET; no -f/-F/--field/--raw-field/--input;
+#   -H is fine except a method-override header) · `api graphql` only with a `query=` pair (-f/-F; an
+#   `@file` value is read and checked) containing no `mutation` (case-insensitive); other -f/-F
+#   key=value pairs are variables. No --hostname, no unknown flags.
+#   `pr`/`issue`/`repo view` are pinned to <owner/repo> (`-R <owner/repo>` is added when absent and a
+#   different explicit repo is refused). Everything else (pr comment, pr merge, auth token,
+#   repo delete, …) is refused.
+# The token is passed as a per-command GH_TOKEN, never exported, printed or logged.
+# Exit: 0 ok · 2 refused (not allowlisted / usage) · 4 no account or no token for the repo · else gh's code.
+# `gh` is resolved via PATH.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/rw-common.sh
+. "$HERE/lib/rw-common.sh"
+RW_PROG="gh-ro"
+
+EXIT_REFUSED=$RW_EXIT_USAGE
+EXIT_NO_ACCOUNT=4
+
+# Allowlist tables (space-separated words).
+ALLOWED_PR_SUBCOMMANDS="view diff list"
+ALLOWED_ISSUE_SUBCOMMANDS="view list"
+ALLOWED_SEARCH_SUBCOMMANDS="prs issues code"
+ALLOWED_REPO_SUBCOMMANDS="view"
+# `gh api` options that take a value (short and long form) and plain flags; anything else is refused.
+API_VALUE_OPTIONS="-X --method -f -F --field --raw-field -H --header -q --jq -t --template --cache -p --preview"
+API_FLAG_OPTIONS="--paginate --slurp -i --include --silent --verbose"
+GRAPHQL_ENDPOINT="graphql"
+GRAPHQL_QUERY_KEY="query"
+METHOD_OVERRIDE_HEADER="x-http-method-override"
+
+# Script state: repo = the <owner/repo> argument; final_args = the gh argument vector to run;
+# api_path / api_fields (records "KIND:key=value", KIND F or f) = result of parse_api_args;
+# option_name / option_value = result of split_option; query_text = result of load_query_text.
+repo=""
+final_args=()
+api_path=""
+api_fields=()
+option_name=""
+option_value=""
+query_text=""
+
+refuse() {
+  printf 'gh-ro: refused: %s\n' "$1" >&2
+  exit "$EXIT_REFUSED"
+}
+
+no_account() {
+  printf 'gh-ro: %s\n' "$1" >&2
+  exit "$EXIT_NO_ACCOUNT"
+}
+
+in_list() { # in_list WORD LIST: WORD equals one of the space-separated words of LIST
+  local word="$1" item
+  for item in $2; do
+    [ "$item" = "$word" ] && return 0
+  done
+  return 1
+}
+
+require_repo_argument() { # require_repo_argument VALUE
+  rw_valid_repo "$1" || refuse "expected <owner/repo>, got '$1'"
+}
+
+require_subcommand() { # require_subcommand COMMAND SUBCOMMAND ALLOWED_WORDS
+  in_list "$2" "$3" || refuse "gh $1 ${2:-<none>} is not on the read-only allowlist"
+}
+
+accounts_list() {
+  local out
+  out="$(gh auth status --json hosts 2>/dev/null)"
+  [ -n "$out" ] || return 1
+  printf '%s' "$out" | jq -r '[.hosts[]?[]? | select((.state // "success") == "success") | .login] | .[]' 2>/dev/null
+}
+
+# ---- modes: --accounts, --probe, --login -------------------------------------------------------------
+
+mode_accounts() {
+  [ $# -eq 1 ] || rw_usage 2
+  accounts_list
+}
+
+mode_probe() { # mode_probe --probe REPO [--all]
+  shift
+  local probe_all=0 account token found=0 accounts
+  case $# in
+    1) ;;
+    2) [ "$2" = "--all" ] || rw_usage 2; probe_all=1 ;;
+    *) rw_usage 2 ;;
+  esac
+  require_repo_argument "$1"
+  accounts="$(accounts_list)"
+  while IFS= read -r account; do
+    [ -n "$account" ] || continue
+    token="$(rw_gh_token "$account")" || continue
+    if GH_TOKEN="$token" gh api "repos/$1" --jq .full_name </dev/null >/dev/null 2>&1; then
+      printf '%s\n' "$account"
+      found=1
+      [ "$probe_all" = 1 ] || break
+    fi
+  done <<<"$accounts"
+  [ "$found" = 1 ] || no_account "no logged-in gh account can read $1"
+}
+
+mode_login() { # mode_login --login REPO
+  [ $# -eq 2 ] || rw_usage 2
+  local account token login
+  require_repo_argument "$2"
+  account="$(rw_config_account "$2")"
+  [ -n "$account" ] || no_account "no gh account is mapped to $2 (run: gh-ro --probe $2)"
+  token="$(rw_gh_token "$account")" || no_account "no gh token for account '$account'"
+  login="$(GH_TOKEN="$token" gh api user --jq .login 2>/dev/null)" || no_account "account '$account' could not be verified"
+  [ -n "$login" ] || no_account "account '$account' could not be verified"
+  printf '%s\n' "$login"
+}
+
+# ---- repo pinning for pr / issue / repo view ---------------------------------------------------------
+
+pin_repo_flag() { # pin_repo_flag GH_ARGS…: fills final_args; adds -R when absent, refuses another repo
+  local arg value="" seen_repo=0 wanted
+  local original_args=("$@")
+  wanted="$(rw_lower "$repo")"
+  while [ $# -gt 0 ]; do
+    arg="$1"
+    case "$arg" in
+      -R | --repo)
+        [ $# -ge 2 ] || refuse "$arg needs a value"
+        value="$2"
+        seen_repo=1
+        shift
+        ;;
+      --repo=*) value="${arg#--repo=}"; seen_repo=1 ;;
+      -R?*) value="${arg#-R}"; seen_repo=1 ;;
+      *) shift; continue ;;
+    esac
+    [ "$(rw_lower "$value")" = "$wanted" ] || refuse "explicit repo '$value' differs from $repo"
+    shift
+  done
+  final_args=("${original_args[@]}")
+  [ "$seen_repo" = 1 ] || final_args=("${original_args[@]}" -R "$repo")
+}
+
+check_repo_view() { # check_repo_view repo view [<repo>] [flags…]: fills final_args
+  local third="${3:-}"
+  case "$third" in
+    "" | -*) final_args=(repo view "$repo" "${@:3}") ;;
+    *)
+      [ "$(rw_lower "$third")" = "$(rw_lower "$repo")" ] || refuse "gh repo view '$third' differs from $repo"
+      final_args=("$@")
+      ;;
+  esac
+}
+
+# ---- gh api ------------------------------------------------------------------------------------------
+
+check_method() { # check_method VALUE: only GET
+  [ "$(printf '%s' "$1" | LC_ALL=C tr '[:lower:]' '[:upper:]')" = "GET" ] || refuse "api method '$1' (only GET is allowed)"
+}
+
+check_header() { # check_header "Name: value": refuse a header that can change the HTTP method
+  case "$(rw_lower "$1")" in
+    *"$METHOD_OVERRIDE_HEADER"*) refuse "header '$1' can change the HTTP method" ;;
+  esac
+}
+
+split_option() { # split_option ARG: fills option_name/option_value from `--name=value` or `-Xvalue`
+  option_name="$1"
+  option_value=""
+  case "$1" in
+    --*=*) option_name="${1%%=*}"; option_value="${1#*=}" ;;
+    --*) ;;
+    -?*) option_name="${1:0:2}"; option_value="${1:2}" ;;
+  esac
+}
+
+apply_api_option() { # apply_api_option NAME VALUE: record or check one value-taking option
+  case "$1" in
+    -X | --method) check_method "$2" ;;
+    -H | --header) check_header "$2" ;;
+    -F | --field) api_fields[${#api_fields[@]}]="F:$2" ;;
+    -f | --raw-field) api_fields[${#api_fields[@]}]="f:$2" ;;
+  esac
+}
+
+# consume_api_option ARG [NEXT]: handles one argument of `api …`; sets consumed to the number of words used.
+consume_api_option() {
+  local arg="$1"
+  consumed=1
+  case "$arg" in
+    --input | --input=*) refuse "api --input (request bodies are not allowed)" ;;
+    --hostname | --hostname=*) refuse "api --hostname" ;;
+    --) refuse "api: '--' is not supported" ;;
+    -*) ;;
+    *)
+      [ -z "$api_path" ] || refuse "api takes exactly one endpoint (got '$api_path' and '$arg')"
+      api_path="$arg"
+      return 0
+      ;;
+  esac
+  if in_list "$arg" "$API_VALUE_OPTIONS"; then
+    [ $# -ge 2 ] || refuse "$arg needs a value"
+    apply_api_option "$arg" "$2"
+    consumed=2
+  elif in_list "$arg" "$API_FLAG_OPTIONS"; then
+    :
+  else
+    split_option "$arg"
+    in_list "$option_name" "$API_VALUE_OPTIONS" || refuse "api flag '$arg' is not on the allowlist"
+    apply_api_option "$option_name" "$option_value"
+  fi
+}
+
+parse_api_args() { # parse_api_args api [ARGS…]: fills api_path and api_fields
+  local consumed
+  shift
+  api_path=""
+  api_fields=()
+  while [ $# -gt 0 ]; do
+    consume_api_option "$@"
+    shift "$consumed"
+  done
+  [ -n "$api_path" ] || refuse "api needs an endpoint"
+  case "$api_path" in *://*) refuse "api endpoint must be a path, not a URL" ;; esac
+}
+
+load_query_text() { # load_query_text KIND VALUE: fills query_text (an -F @file is read); no subshell, so refuse exits
+  local kind="$1" file
+  query_text="$2"
+  [ "$kind" = "F" ] || return 0
+  case "$query_text" in
+    @-) refuse "graphql query from stdin cannot be checked" ;;
+    @*)
+      file="${query_text#@}"
+      [ -r "$file" ] || refuse "graphql query file '$file' is not readable"
+      query_text="$(cat "$file")"
+      ;;
+  esac
+}
+
+check_graphql_fields() { # every query= pair must be free of a mutation; at least one must exist
+  local entry kind value have_query=0
+  [ "${#api_fields[@]}" -gt 0 ] || refuse "api graphql needs a query= pair (-f/-F)"
+  for entry in "${api_fields[@]}"; do
+    kind="${entry%%:*}"
+    value="${entry#*:}"
+    case "$value" in
+      *=*) ;;
+      *) refuse "graphql field '$value' is not key=value" ;;
+    esac
+    [ "${value%%=*}" = "$GRAPHQL_QUERY_KEY" ] || continue
+    have_query=1
+    load_query_text "$kind" "${value#*=}"
+    # here-string, not a pipe: with pipefail an early grep -q exit must not hide a match
+    if grep -qiF 'mutation' <<<"$query_text"; then
+      refuse "graphql mutation"
+    fi
+  done
+  [ "$have_query" = 1 ] || refuse "api graphql needs a query= pair (-f/-F)"
+}
+
+check_api() { # check_api api [ARGS…]
+  parse_api_args "$@"
+  if [ "$api_path" = "$GRAPHQL_ENDPOINT" ]; then
+    check_graphql_fields
+  else
+    [ "${#api_fields[@]}" -eq 0 ] || refuse "api -f/-F/--field/--raw-field (only allowed for api graphql)"
+  fi
+}
+
+# ---- allowlist dispatch and run ------------------------------------------------------------------------
+
+build_gh_args() { # build_gh_args GH_ARGS…: allowlist check; fills final_args
+  local command="$1" subcommand="${2:-}"
+  case "$command" in
+    pr)
+      require_subcommand pr "$subcommand" "$ALLOWED_PR_SUBCOMMANDS"
+      pin_repo_flag "$@"
+      ;;
+    issue)
+      require_subcommand issue "$subcommand" "$ALLOWED_ISSUE_SUBCOMMANDS"
+      pin_repo_flag "$@"
+      ;;
+    search)
+      require_subcommand search "$subcommand" "$ALLOWED_SEARCH_SUBCOMMANDS"
+      final_args=("$@")
+      ;;
+    repo)
+      require_subcommand repo "$subcommand" "$ALLOWED_REPO_SUBCOMMANDS"
+      check_repo_view "$@"
+      ;;
+    api)
+      check_api "$@"
+      final_args=("$@")
+      ;;
+    *) refuse "gh $command is not on the read-only allowlist" ;;
+  esac
+}
+
+run_read() { # run_read OWNER/REPO GH_ARGS…
+  local account token
+  require_repo_argument "$1"
+  repo="$1"
+  shift
+  [ $# -ge 1 ] || rw_usage 2
+  build_gh_args "$@"
+  account="$(rw_config_account "$repo")"
+  [ -n "$account" ] || no_account "no gh account is mapped to $repo in <data>/config.json (run: gh-ro --probe $repo)"
+  token="$(rw_gh_token "$account")" || no_account "no gh token for account '$account' (gh auth login)"
+  GH_TOKEN="$token" GH_PROMPT_DISABLED=1 exec gh "${final_args[@]}"
+}
+
+main() {
+  case "${1:-}" in
+    "") rw_usage 2 ;;
+    -h | --help) rw_usage 0 ;;
+    --accounts) mode_accounts "$@"; return ;;
+    --probe) mode_probe "$@"; return ;;
+    --login) mode_login "$@"; return ;;
+    -*) refuse "unknown option '$1' (modes: --accounts, --probe, --login)" ;;
+  esac
+  run_read "$@"
+}
+
+main "$@"

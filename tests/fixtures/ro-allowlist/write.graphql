@@ -1,0 +1,3 @@
+mutation {
+  addStar(input: {starrableId: "ID"}) { clientMutationId }
+}

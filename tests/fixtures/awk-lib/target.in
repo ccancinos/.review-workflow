@@ -1,0 +1,8 @@
+- target: acme-web-87 · pr acme/web#87 · head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa · role review · own no · publish enabled
+- target: acme-api-298 · pr acme/api#298 · head bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb · role context · own yes · publish disabled(merged)
+- target: acme-web-branch-feat-x · branch · head cccccccccccccccccccccccccccccccccccccccc · publish never
+- target: acme-web-wip-main · wip · head dddddddddddddddddddddddddddddddddddddddd · publish never
+- target: acme-web-87
+- target: Acme · pr x/y#1
+-   target: acme-web-87
+- target:acme-web-87

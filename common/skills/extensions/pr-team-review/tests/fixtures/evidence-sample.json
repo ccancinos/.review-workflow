@@ -1,0 +1,721 @@
+{
+ "schema": 1,
+ "run_id": "2026-10-07T100000Z",
+ "repo": "acme/doodads",
+ "window": {
+  "from": "2026-08-01T00:00:00Z",
+  "to": "2026-10-07T10:00:00Z"
+ },
+ "chunks": [
+  {
+   "from": "2026-08-01T00:00:00Z",
+   "to": "2026-10-07T10:00:00Z",
+   "issueCount": 10,
+   "collected": 10,
+   "pages": 1,
+   "cost": 1,
+   "overflow": false,
+   "pages_data": [
+    {
+     "data": {
+      "rateLimit": {
+       "cost": 1,
+       "remaining": 4990,
+       "resetAt": "2026-10-07T11:00:00Z"
+      },
+      "search": {
+       "issueCount": 10,
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+       },
+       "nodes": [
+        {
+         "number": 42,
+         "title": "Doodad change 42",
+         "url": "https://github.com/acme/doodads/pull/42",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-02T09:00:00Z",
+         "updatedAt": "2026-09-02T09:00:00Z",
+         "mergedAt": "2026-09-02T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d42",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/a.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T42",
+            "isResolved": false,
+            "path": "src/d/a.ts",
+            "line": 3,
+            "originalLine": 3,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C42",
+               "url": "https://github.com/acme/doodads/pull/42#discussion_r1",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "praise: nice, validate input at the handler",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 43,
+         "title": "Doodad change 43",
+         "url": "https://github.com/acme/doodads/pull/43",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-03T09:00:00Z",
+         "updatedAt": "2026-09-03T09:00:00Z",
+         "mergedAt": "2026-09-03T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d43",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/b.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T43",
+            "isResolved": false,
+            "path": "src/d/b.ts",
+            "line": 4,
+            "originalLine": 4,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C43",
+               "url": "https://github.com/acme/doodads/pull/43#discussion_r2",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "issue: validate input at the handler before saving",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 44,
+         "title": "Doodad change 44",
+         "url": "https://github.com/acme/doodads/pull/44",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-04T09:00:00Z",
+         "updatedAt": "2026-09-04T09:00:00Z",
+         "mergedAt": "2026-09-04T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d44",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/c.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 2,
+          "nodes": [
+           {
+            "id": "T44a",
+            "isResolved": false,
+            "path": "src/d/c.ts",
+            "line": 5,
+            "originalLine": 5,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C44a",
+               "url": "https://github.com/acme/doodads/pull/44#discussion_r3",
+               "author": {
+                "login": "carol",
+                "__typename": "User"
+               },
+               "body": "praise: validate input, nice",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           },
+           {
+            "id": "T44b",
+            "isResolved": false,
+            "path": "src/d/c.ts",
+            "line": 9,
+            "originalLine": 9,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C44b",
+               "url": "https://github.com/acme/doodads/pull/44#discussion_r4",
+               "author": {
+                "login": "alice",
+                "__typename": "User"
+               },
+               "body": "issue: validate input before saving",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 45,
+         "title": "Doodad change 45",
+         "url": "https://github.com/acme/doodads/pull/45",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-05T09:00:00Z",
+         "updatedAt": "2026-09-05T09:00:00Z",
+         "mergedAt": "2026-09-05T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d45",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/e.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "R45",
+            "url": "https://github.com/acme/doodads/pull/45#pullrequestreview-5",
+            "author": {
+             "login": "alice",
+             "__typename": "User"
+            },
+            "state": "COMMENTED",
+            "body": "1. praise: the new helper is tidy\n2. suggestion: rename it to buildDoodad\n3. issue: validate input before saving",
+            "submittedAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 46,
+         "title": "Doodad change 46",
+         "url": "https://github.com/acme/doodads/pull/46",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-06T09:00:00Z",
+         "updatedAt": "2026-09-06T09:00:00Z",
+         "mergedAt": "2026-09-06T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d46",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/f.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "I46",
+            "url": "https://github.com/acme/doodads/pull/46#issuecomment-6",
+            "author": {
+             "login": "dave",
+             "__typename": "User"
+            },
+            "body": "> issue: sanitize the tenant id\n\ndone",
+            "createdAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T46",
+            "isResolved": false,
+            "path": "src/d/f.ts",
+            "line": 2,
+            "originalLine": 2,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C46",
+               "url": "https://github.com/acme/doodads/pull/46#discussion_r7",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "issue: sanitize the tenant id before use",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 47,
+         "title": "Doodad change 47",
+         "url": "https://github.com/acme/doodads/pull/47",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-07T09:00:00Z",
+         "updatedAt": "2026-09-07T09:00:00Z",
+         "mergedAt": "2026-09-07T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "dave",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d47",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/d/g.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "I47",
+            "url": "https://github.com/acme/doodads/pull/47#issuecomment-8",
+            "author": {
+             "login": "dave",
+             "__typename": "User"
+            },
+            "body": "only the author said zanzibar",
+            "createdAt": "2026-09-01T10:00:00Z"
+           }
+          ]
+         },
+         "reviewThreads": {
+          "totalCount": 0,
+          "nodes": []
+         }
+        },
+        {
+         "number": 48,
+         "title": "Doodad change 48",
+         "url": "https://github.com/acme/doodads/pull/48",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-08T09:00:00Z",
+         "updatedAt": "2026-09-08T09:00:00Z",
+         "mergedAt": "2026-09-08T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d48",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/e/only_author.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T48",
+            "isResolved": false,
+            "path": "src/e/only_author.ts",
+            "line": 1,
+            "originalLine": 1,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C48",
+               "url": "https://github.com/acme/doodads/pull/48#discussion_r9",
+               "author": {
+                "login": "erin",
+                "__typename": "User"
+               },
+               "body": "note: explained here",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 49,
+         "title": "Doodad change 49",
+         "url": "https://github.com/acme/doodads/pull/49",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-09T09:00:00Z",
+         "updatedAt": "2026-09-09T09:00:00Z",
+         "mergedAt": "2026-09-09T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d49",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/f/a.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T49",
+            "isResolved": false,
+            "path": "src/f/a.ts",
+            "line": 1,
+            "originalLine": 1,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C49",
+               "url": "https://github.com/acme/doodads/pull/49#discussion_r10",
+               "author": {
+                "login": "erin",
+                "__typename": "User"
+               },
+               "body": "note: author remark",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 50,
+         "title": "Doodad change 50",
+         "url": "https://github.com/acme/doodads/pull/50",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-10T09:00:00Z",
+         "updatedAt": "2026-09-10T09:00:00Z",
+         "mergedAt": "2026-09-10T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d50",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/f/b.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T50",
+            "isResolved": false,
+            "path": "src/f/b.ts",
+            "line": 1,
+            "originalLine": 1,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C50",
+               "url": "https://github.com/acme/doodads/pull/50#discussion_r11",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "suggestion: rename",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        },
+        {
+         "number": 51,
+         "title": "Doodad change 51",
+         "url": "https://github.com/acme/doodads/pull/51",
+         "state": "MERGED",
+         "isDraft": false,
+         "createdAt": "2026-09-11T09:00:00Z",
+         "updatedAt": "2026-09-11T09:00:00Z",
+         "mergedAt": "2026-09-11T09:00:00Z",
+         "body": "",
+         "author": {
+          "login": "erin",
+          "__typename": "User"
+         },
+         "repository": {
+          "nameWithOwner": "acme/doodads"
+         },
+         "baseRefName": "main",
+         "headRefName": "feat/d51",
+         "additions": 3,
+         "deletions": 1,
+         "changedFiles": 1,
+         "files": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "path": "src/g/p.ts"
+           }
+          ]
+         },
+         "reviews": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "comments": {
+          "totalCount": 0,
+          "nodes": []
+         },
+         "reviewThreads": {
+          "totalCount": 1,
+          "nodes": [
+           {
+            "id": "T51",
+            "isResolved": false,
+            "path": "src/g/p.ts",
+            "line": 1,
+            "originalLine": 1,
+            "comments": {
+             "totalCount": 1,
+             "nodes": [
+              {
+               "id": "C51",
+               "url": "https://github.com/acme/doodads/pull/51#discussion_r12",
+               "author": {
+                "login": "bob",
+                "__typename": "User"
+               },
+               "body": "praise: tidy structure",
+               "createdAt": "2026-09-01T10:00:00Z",
+               "diffHunk": "@@ -1 +1 @@\n+x"
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "followups": [],
+ "complete": true
+}

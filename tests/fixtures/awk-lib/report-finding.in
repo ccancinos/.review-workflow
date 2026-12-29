@@ -1,0 +1,11 @@
+### D1 · Minor · src/cart.ts:22
+### S2 · Major · PR-level
+### S3 · Nit
+### H4 · Question · src/x.ts
+#### [2] Major · — · missing rollout note
+#### [1] Blocking · L58–L60 · input saved before validation
+#### [9] Major · inside a fence, not a finding
+### s1 · Minor · lowercase prefix
+### D1 · Critical · bad severity
+## D1 · Minor
+#### [x] Minor · not a number

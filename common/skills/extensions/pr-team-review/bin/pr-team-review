@@ -1,0 +1,144 @@
+#!/bin/bash
+# pr-team-review: local PR review memory (collect with gh + jq, query offline).
+# Runs on stock /bin/bash 3.2. See references/runbook.md.
+set -euo pipefail
+
+# Locate the skill directory through symlinks (link.sh symlinks the whole dir;
+# users may also symlink this file into PATH).
+ptr_self="${BASH_SOURCE[0]:-$0}"
+while [ -L "$ptr_self" ]; do
+  ptr_link="$(readlink "$ptr_self")"
+  case "$ptr_link" in
+    /*) ptr_self="$ptr_link" ;;
+    *) ptr_self="$(dirname "$ptr_self")/$ptr_link" ;;
+  esac
+done
+PTR_HOME="$(cd "$(dirname "$ptr_self")/.." && pwd -P)"
+PTR_JQ_DIR="$PTR_HOME/assets/jq"
+PTR_GQL_DIR="$PTR_HOME/assets/graphql"
+unset ptr_self ptr_link
+
+# shellcheck source=lib/common.sh
+. "$PTR_HOME/bin/lib/common.sh"
+
+usage() {
+  cat <<EOF
+usage: $PTR_NAME <command> [options]
+
+  init [--gitignore|--no-gitignore]   discover repos and gh accounts, write config.json
+  repos list [--json]                 show repos: enabled, account, cursor
+  repos enable|disable <name>         toggle one repo
+  sync [--repo <name>] [--since <date>]
+                                      download review history for enabled repos
+  index --rebuild [--repo <name>] [--fixtures <raw dir>]
+                                      rebuild prs/ and derived files from complete raw files
+  status [--json]                     freshness, last run, counts per repo
+  query [filters]                     bounded search over the local index (see query --help)
+  reviews --ticket <KEY> | --pr <n> --repo <name> [--all] [--export <dir>] [--json]
+                                      list saved review reports (latest per PR)
+  ghread --repo <owner/name> -- <gh args>
+                                      read-only gh call with the repo's mapped account
+  schedule install [--at HH:MM,...] [--dry-run] | uninstall [--dry-run]
+                                      optional launchd job (macOS)
+
+Data dir: <ROOT>/$PTR_DATA_DIR_NAME/ (override (tests): \$PR_TEAM_REVIEW_DIR).
+ROOT = nearest parent with a harness marker dir, else git toplevel, else the
+current directory.
+Exit codes: 0 ok, 1 unexpected, 2 usage, 3 missing dependency, 4 auth/identity,
+5 incomplete run, 6 config/data.
+EOF
+}
+
+# Dependencies first, before any work.
+command -v jq >/dev/null 2>&1 || die "$PTR_EX_DEP" "jq is required: brew install jq"
+command -v gh >/dev/null 2>&1 || die "$PTR_EX_DEP" "gh is required: brew install gh"
+
+# ROOT: nearest ancestor containing the harness marker dir, else git toplevel,
+# else $PWD. The marker is only tested for existence; nothing is read from it.
+PTR_ROOT_MARKER=".review-workflow"  # ROOT locator only
+ptr_find_root() {
+  local d
+  d="$(pwd -P)"
+  while :; do
+    if [ -d "$d/$PTR_ROOT_MARKER" ]; then
+      printf '%s\n' "$d"
+      return 0
+    fi
+    [ "$d" = "/" ] && break
+    d="$(dirname "$d")"
+  done
+  if d="$(git rev-parse --show-toplevel 2>/dev/null)" && [ -n "$d" ]; then
+    (cd "$d" && pwd -P)
+    return 0
+  fi
+  pwd -P
+}
+PTR_ROOT="$(ptr_find_root)"
+
+# Config location is fixed; data_dir in config relocates only the repo dirs and logs.
+if [ -n "${PR_TEAM_REVIEW_DIR:-}" ]; then
+  if [ -d "$PR_TEAM_REVIEW_DIR" ]; then
+    PTR_CFG_DIR="$(cd "$PR_TEAM_REVIEW_DIR" && pwd -P)"
+  else
+    PTR_CFG_DIR="$PR_TEAM_REVIEW_DIR"
+  fi
+else
+  PTR_CFG_DIR="$PTR_ROOT/$PTR_DATA_DIR_NAME"
+fi
+PTR_CONFIG="$PTR_CFG_DIR/config.json"
+PTR_DATA="$PTR_CFG_DIR"
+if [ -f "$PTR_CONFIG" ]; then
+  ptr_dd="$(jq -r '.data_dir // empty' "$PTR_CONFIG" 2>/dev/null || true)"
+  case "$ptr_dd" in
+    "") ;;
+    /*) PTR_DATA="$ptr_dd" ;;
+    *) PTR_DATA="$PTR_CFG_DIR/$ptr_dd" ;;
+  esac
+  unset ptr_dd
+fi
+
+PTR_TMP=""
+ptr_mk_tmp() {
+  if [ -z "$PTR_TMP" ]; then
+    PTR_TMP="$(mktemp -d "${TMPDIR:-/tmp}/ptr.XXXXXX")"
+    trap 'rm -rf "$PTR_TMP"' EXIT
+  fi
+}
+
+# shellcheck source=lib/config.sh
+. "$PTR_HOME/bin/lib/config.sh"
+# shellcheck source=lib/index.sh
+. "$PTR_HOME/bin/lib/index.sh"
+# shellcheck source=lib/gh.sh
+. "$PTR_HOME/bin/lib/gh.sh"
+# shellcheck source=lib/sync.sh
+. "$PTR_HOME/bin/lib/sync.sh"
+# shellcheck source=lib/query.sh
+. "$PTR_HOME/bin/lib/query.sh"
+# shellcheck source=lib/reviews.sh
+. "$PTR_HOME/bin/lib/reviews.sh"
+# shellcheck source=lib/schedule.sh
+. "$PTR_HOME/bin/lib/schedule.sh"
+# shellcheck source=lib/ghread.sh
+. "$PTR_HOME/bin/lib/ghread.sh"
+
+# Test harnesses (tests/synth.sh) source this file to time internal steps.
+if [ "${PTR_SOURCE_ONLY:-0}" = 1 ]; then
+  return 0 2>/dev/null || exit 0
+fi
+
+cmd="${1:-help}"
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  init) cmd_init "$@" ;;
+  repos) cmd_repos "$@" ;;
+  sync) cmd_sync "$@" ;;
+  index) cmd_index "$@" ;;
+  status) cmd_status "$@" ;;
+  query) cmd_query "$@" ;;
+  reviews) cmd_reviews "$@" ;;
+  schedule) cmd_schedule "$@" ;;
+  ghread) cmd_ghread "$@" ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit "$PTR_EX_USAGE" ;;
+esac
